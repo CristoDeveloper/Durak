@@ -30,6 +30,6 @@ export function CardButton({ card, t, legal, active, onClick, index, motionOn }:
     initial={motionOn ? { opacity: 0, y: 16 } : false} animate={{ opacity: 1, y: 0 }}
     transition={{ delay: Math.min(index, 6) * 0.035, duration: motionOn ? 0.22 : 0 }}
     aria-label={cardName(card, t)} aria-pressed={active} draggable={legal}
-    onDragStart={event => event.dataTransfer.setData('text/plain', card)}
+    onDragStartCapture={event => event.dataTransfer.setData('text/plain', card)}
     onClick={event => onClick(event.shiftKey)}><CardFace card={card} /></motion.button>
 }
