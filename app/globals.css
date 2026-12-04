@@ -318,6 +318,8 @@ th { color: var(--muted); }
   .hand { --hand-min: 39px; }
   .arena, .page-game .arena { min-height: 229px; padding-inline: 7px; }
   .arena-center { grid-template-columns: 40px minmax(0,1fr) 40px; }
+  .stack,.pile { min-width: 0; }
+  .stack small,.pile small { max-width: 100%; overflow-wrap: anywhere; text-align: center; font-size: 10px; }
   .deck-picture,.discard-picture { width: 28px; font-size: 10px; }
   .deck-picture { margin-left: 3px; }
   .opponents { gap: 4px; }
