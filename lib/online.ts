@@ -6,7 +6,7 @@ export type RoomSettings = { mode: Mode; size: number; timer: number; visibility
 export type RoomView = RoomSettings & {
   code: string; status: 'lobby' | 'playing' | 'ended'; version: number
   members: Member[]; seat: number; deadline: number | null
-  game: View | null; emote?: { seat: number; kind: string; at: number }
+  game: View | null; matchId: string | null; emote?: { seat: number; kind: string; at: number }
 }
 export type Listing = { code: string; mode: Mode; size: number; seats: number; host: string; timer: number }
 export type Stats = { matches: number; wins: number; losses: number }

@@ -11,6 +11,12 @@ const en = {
   attack: 'Attack', defend: 'Defend', throw: 'Throw in', pass: 'Pass', take: 'Take cards', swap: 'Swap trump six',
   pickup: 'Throw in before pickup', end: 'Game over', win: 'You escaped!', loss: 'You’re the Durak', draw: 'Draw',
   forfeited: 'Left the game', rematch: 'Play again', otherTurn: 'Waiting for', yourTurn: 'Your turn',
+  turnOf: '{player}’s turn', attacker: 'Attacker', defender: 'Defender',
+  leadHint: 'Play a card to start the attack.', defendHint: 'Beat the attack or take the cards.',
+  transferHint: 'Beat the attack, transfer it with a matching rank, or take the cards.',
+  throwHint: 'Add a card that matches a rank on the table, or pass.',
+  takingCards: '{player} will take the cards.', collectedCards: 'Cards picked up by {player} · {count}',
+  discardedCards: 'Cards discarded · {count}', drewCards: 'Draw from the deck · {player} +{count}',
   chooseTarget: 'Choose a card on the table to defend against.', clear: 'Clear selection', playSelected: 'Play selected',
   shiftSelect: 'Use Shift + click or the selection button to group matching cards.', multi: 'Select multiple',
   browser: 'Public rooms', join: 'Join', create: 'Create room', quick: 'Quick match', code: 'Invite code', public: 'Public',
@@ -44,6 +50,12 @@ export const languages: Record<Locale, string> = {
 export type Translate = (key: Key) => string
 
 const it: Partial<Record<Key, string>> = {
+  turnOf:'Turno di {player}', attacker:'Attaccante', defender:'Difensore',
+  leadHint:'Gioca una carta per aprire l’attacco.', defendHint:'Batti le carte di attacco o raccogli il tavolo.',
+  transferHint:'Batti l’attacco, trasferiscilo con una carta dello stesso valore oppure raccogli il tavolo.',
+  throwHint:'Aggiungi una carta di un valore già sul tavolo oppure passa.',
+  takingCards:'{player} raccoglierà le carte.', collectedCards:'Carte raccolte da {player} · {count}',
+  discardedCards:'Carte scartate · {count}', drewCards:'Pesca dal mazzo · {player} +{count}',
   home:'Home',online:'Gioca online',bots:'Gioca contro i bot',tutorial:'Impara a giocare',rules:'Regole',leaderboard:'Classifica',profile:'Profilo',settings:'Impostazioni',
   signIn:'Accedi',register:'Crea account',logout:'Esci',classic:'Classico',transfer:'Trasferimento',easy:'Facile',normal:'Normale',hard:'Difficile',expert:'Esperto',
   cardGame:'IL CLASSICO GIOCO DI CARTE',hero:'Una mano migliore.\nUna mossa più furba.',intro:'Attacca, difenditi e liberati delle carte. L’ultimo giocatore con carte in mano è il Durak.',
@@ -58,6 +70,12 @@ const it: Partial<Record<Key, string>> = {
   offline:'I servizi online sono temporaneamente indisponibili.',auth:'Accedi per continuare.',invalidMove:'Questa mossa non è disponibile.',badRequest:'Controlla i valori e riprova.',credentials:'Verifica i requisiti di nome utente e password.',nameTaken:'Nome utente già in uso.',loginFailed:'Nome utente o password errati.',missingRoom:'Stanza non disponibile. Controlla il codice.',full:'Stanza piena o partita già iniziata.',stale:'Il tavolo è cambiato. Sincronizzazione in corso…',rate:'Troppe richieste. Riprova tra poco.',notReady:'Aspetta che tutti siano pronti e i posti siano occupati.',forbidden:'Azione non consentita in questa stanza.',unknown:'Qualcosa è andato storto. Riprova.',illegal:'Questa mossa non è più disponibile.',loading:'Caricamento…',hello:'Ciao!',nice:'Bella mossa!',think:'Ci penso…',gg:'Bella partita!',emotes:'Emote',firstWin:'Prima vittoria',veteran:'Abitué del tavolo',hotStreak:'Tre di fila',s:'Picche',h:'Cuori',c:'Fiori',d:'Quadri',
 }
 const ru: Partial<Record<Key,string>> = {
+  turnOf:'Ходит {player}', attacker:'Атакующий', defender:'Защитник',
+  leadHint:'Сыграйте карту, чтобы начать атаку.', defendHint:'Отбейте атаку или заберите карты.',
+  transferHint:'Отбейте атаку, переведите её картой того же достоинства или заберите карты.',
+  throwHint:'Подкиньте карту того же достоинства, что одна из карт на столе, или пасуйте.',
+  takingCards:'{player} заберёт карты.', collectedCards:'Карты забрал игрок {player} · {count}',
+  discardedCards:'Карты ушли в отбой · {count}', drewCards:'Добор из колоды · {player} +{count}',
   home:'Главная',online:'Играть онлайн',bots:'Игра с ботами',tutorial:'Обучение',rules:'Правила',leaderboard:'Рейтинг',profile:'Профиль',settings:'Настройки',signIn:'Войти',register:'Регистрация',logout:'Выйти',
   classic:'Подкидной',transfer:'Переводной',easy:'Лёгкий',normal:'Обычный',hard:'Сложный',expert:'Эксперт',cardGame:'КЛАССИЧЕСКАЯ КАРТОЧНАЯ ИГРА',hero:'Сильная рука.\nУмный ход.',intro:'Атакуйте, отбивайтесь и избавляйтесь от карт. Последний игрок с картами остаётся дураком.',
   practice:'Тренируйтесь в своём темпе',practiceText:'Выберите режим, сложность и до пяти ботов.',friends:'Сыграйте с друзьями',friendsText:'Найдите открытую игру или поделитесь приглашением в закрытую комнату.',learn:'Учитесь за столом',learnText:'Девять практических уроков от первого хода до перевода.',
@@ -66,6 +84,12 @@ const ru: Partial<Record<Key,string>> = {
   signInToPlay:'Войдите, чтобы играть онлайн.',name:'Имя пользователя',password:'Пароль',avatar:'Аватар',signUpHint:'Имя от 2 до 24 символов. Пароль от 8 символов.',save:'Сохранить',saved:'Сохранено',rank:'Рейтинг',wins:'Победы',losses:'Поражения',played:'Матчи',winRate:'Доля побед',streak:'Серия побед',experience:'Опыт',level:'Уровень',achievements:'Достижения',history:'История игр',noHistory:'Здесь появятся ваши онлайн-игры.',noRank:'Здесь появятся первые рейтинговые результаты.',ranked:'Рейтинговая',unranked:'Обычная',won:'Победа',lost:'Поражение',language:'Язык',sound:'Звук',animations:'Анимация',on:'Вкл.',off:'Выкл.',replay:'Повторить урок',next:'Следующий урок',complete:'Урок пройден',retry:'Попробуйте выделенный ход.',playCard:'Сыграть карту',live:'Онлайн',offline:'Сетевые сервисы временно недоступны.',auth:'Войдите, чтобы продолжить.',invalidMove:'Этот ход недоступен.',badRequest:'Проверьте данные и повторите попытку.',credentials:'Проверьте имя и пароль.',nameTaken:'Это имя уже занято.',loginFailed:'Неверное имя или пароль.',missingRoom:'Комната недоступна.',full:'Комната заполнена или игра началась.',stale:'Стол обновился. Синхронизация…',rate:'Слишком много запросов. Попробуйте позже.',notReady:'Дождитесь готовности всех игроков.',forbidden:'Действие недоступно.',unknown:'Произошла ошибка.',illegal:'Этот ход уже недоступен.',loading:'Загрузка…',hello:'Привет!',nice:'Хороший ход!',think:'Думаю…',gg:'Хорошая игра!',emotes:'Реакции',firstWin:'Первая победа',veteran:'Завсегдатай',hotStreak:'Три подряд',s:'Пики',h:'Червы',c:'Трефы',d:'Бубны',
 }
 const uk: Partial<Record<Key,string>> = {
+  turnOf:'Ходить {player}', attacker:'Нападник', defender:'Захисник',
+  leadHint:'Зіграйте карту, щоб почати атаку.', defendHint:'Відбийте атаку або заберіть карти.',
+  transferHint:'Відбийте атаку, переведіть її картою того самого рангу або заберіть карти.',
+  throwHint:'Підкиньте карту того самого рангу, що одна з карт на столі, або пасуйте.',
+  takingCards:'{player} забере карти.', collectedCards:'Карти забрав гравець {player} · {count}',
+  discardedCards:'Карти пішли у відбій · {count}', drewCards:'Добір із колоди · {player} +{count}',
   home:'Головна',online:'Грати онлайн',bots:'Гра з ботами',tutorial:'Навчання',rules:'Правила',leaderboard:'Рейтинг',profile:'Профіль',settings:'Налаштування',signIn:'Увійти',register:'Створити обліковий запис',logout:'Вийти',
   classic:'Підкидний',transfer:'Перевідний',easy:'Легкий',normal:'Звичайний',hard:'Складний',expert:'Експерт',cardGame:'КЛАСИЧНА КАРТКОВА ГРА',hero:'Сильна рука.\nРозумний хід.',intro:'Атакуйте, відбивайтеся та позбувайтеся карт. Останній гравець із картами залишається дурнем.',
   practice:'Тренуйтеся у своєму темпі',practiceText:'Виберіть варіант, складність і до п’яти ботів.',friends:'Зіграйте з друзями',friendsText:'Знайдіть публічну гру або поділіться посиланням на приватну кімнату.',learn:'Навчайтеся за столом',learnText:'Дев’ять практичних уроків від першої карти до переведення.',
@@ -74,6 +98,12 @@ const uk: Partial<Record<Key,string>> = {
   signInToPlay:'Увійдіть, щоб грати онлайн.',name:'Ім’я користувача',password:'Пароль',avatar:'Аватар',signUpHint:'Ім’я від 2 до 24 символів. Пароль від 8 символів.',save:'Зберегти',saved:'Збережено',rank:'Рейтинг',wins:'Перемоги',losses:'Поразки',played:'Ігри',winRate:'Частка перемог',streak:'Серія перемог',experience:'Досвід',level:'Рівень',achievements:'Досягнення',history:'Історія ігор',noHistory:'Тут з’являться ваші онлайн-ігри.',noRank:'Тут з’являться перші рейтингові результати.',ranked:'Рейтингова',unranked:'Товариська',won:'Перемога',lost:'Поразка',language:'Мова',sound:'Звук',animations:'Анімація',on:'Увімк.',off:'Вимк.',replay:'Повторити урок',next:'Наступний урок',complete:'Урок завершено',retry:'Спробуйте виділений хід.',playCard:'Зіграти карту',live:'Онлайн',offline:'Онлайн-сервіси тимчасово недоступні.',auth:'Увійдіть, щоб продовжити.',invalidMove:'Цей хід недоступний.',badRequest:'Перевірте дані та спробуйте ще раз.',credentials:'Перевірте ім’я та пароль.',nameTaken:'Це ім’я вже зайняте.',loginFailed:'Хибне ім’я або пароль.',missingRoom:'Кімната недоступна.',full:'Кімната заповнена або гра вже почалась.',stale:'Стіл оновився. Синхронізація…',rate:'Забагато запитів. Спробуйте пізніше.',notReady:'Зачекайте, поки всі будуть готові.',forbidden:'Дія недоступна.',unknown:'Сталася помилка.',illegal:'Цей хід уже недоступний.',loading:'Завантаження…',hello:'Вітаю!',nice:'Гарний хід!',think:'Думаю…',gg:'Гарна гра!',emotes:'Реакції',firstWin:'Перша перемога',veteran:'Постійний гравець',hotStreak:'Три поспіль',s:'Піки',h:'Чирви',c:'Трефи',d:'Бубни',
 }
 const es: Record<Key, string> = {
+  turnOf:'Turno de {player}', attacker:'Atacante', defender:'Defensa',
+  leadHint:'Juega una carta para iniciar el ataque.', defendHint:'Cubre las cartas de ataque o recoge las cartas.',
+  transferHint:'Cubre el ataque, transfiérelo con una carta del mismo valor o recoge las cartas.',
+  throwHint:'Añade una carta de un valor que esté en la mesa o pasa.',
+  takingCards:'{player} recogerá las cartas.', collectedCards:'Cartas recogidas por {player} · {count}',
+  discardedCards:'Cartas descartadas · {count}', drewCards:'Robo del mazo · {player} +{count}',
   home: 'Inicio', online: 'Jugar en línea', bots: 'Jugar contra bots', tutorial: 'Aprender a jugar', rules: 'Reglas',
   leaderboard: 'Clasificación', profile: 'Perfil', settings: 'Ajustes', signIn: 'Iniciar sesión', register: 'Crear cuenta',
   logout: 'Cerrar sesión', classic: 'Clásico', transfer: 'Transferencia', easy: 'Fácil', normal: 'Normal', hard: 'Difícil', expert: 'Experto',

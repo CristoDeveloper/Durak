@@ -120,6 +120,7 @@ export default function Durak() {
   const [boot,setBoot] = useState(false)
   const [config,setConfig] = useState(initialSettings)
   const [game,setGame] = useState<Game | null>(null)
+  const [localTable,setLocalTable] = useState(0)
   const [botLevel,setBotLevel] = useState<Level>('normal')
   const [lesson,setLesson] = useState(0)
   const [lessonState,setLessonState] = useState<'play' | 'bot' | 'done'>('play')
@@ -195,7 +196,7 @@ export default function Durak() {
 
   const acceptRoom = useCallback((next: RoomView) => {
     roomCode.current = next.code
-    setRoom(current => current?.code === next.code && current.version > next.version ? current : next)
+    setRoom(current => current?.code === next.code && current.version >= next.version ? current : next)
     setScreen(next.status === 'lobby' ? 'lobby' : 'game')
     setInvite('')
     const url = `${location.pathname}?room=${next.code}`
@@ -285,6 +286,7 @@ export default function Durak() {
     setBotLevel(config.level)
     const last = game?.result?.reason === 'cards' && game.hands.length === config.size && game.mode === config.mode ? game.result.loser ?? undefined : undefined
     setGame(createGame(config.size,config.mode,shuffle(allCards,random),last))
+    setLocalTable(current => current + 1)
     go('game')
   }
 
@@ -396,7 +398,7 @@ export default function Durak() {
             : <Button gold disabled={busy} onClick={() => roomAction('ready',{ready:!room.members[room.seat].ready})}>{t(room.members[room.seat].ready?'unready':'readyUp')}</Button>}
             <Button onClick={() => roomAction('leave')} disabled={busy}>{t('leave')}</Button></div>
         </section></>}
-      {screen === 'game' && (room?.game || game) && <Table key={room?.code ?? 'local'} view={room?.game ?? publicView(game!,0)}
+      {screen === 'game' && (room?.game || game) && <Table key={room?.matchId ?? room?.code ?? localTable} view={room?.game ?? publicView(game!,0)}
         members={room?.members ?? localMembers} t={t} motionOn={motionOn} deadline={room?.deadline} now={now}
         emote={room?.emote} busy={busy} act={action => {
           sound()

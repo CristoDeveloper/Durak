@@ -10,11 +10,17 @@ export type Action =
   | { type: 'pass' | 'take' | 'swap' }
 export type Stage = 'lead' | 'defend' | 'throw' | 'pickup' | 'end'
 export type Result = { loser: number | null; reason: 'cards' | 'forfeit' }
+export type Bout = {
+  round: number
+  collectedBy: number | null
+  cards: Card[]
+  draws: { seat: number; count: number }[]
+}
 export type Game = {
   mode: Mode; hands: Card[][]; deck: Card[]; face: Card; trump: Suit; discard: Card[]
   pairs: Pair[]; attacker: number; original: number; defender: number; turn: number
   dealer: number; stage: Stage; limit: number; round: number; passed: number[]
-  swapOwner: number | null; faceOwner: number | null; result: Result | null
+  swapOwner: number | null; faceOwner: number | null; result: Result | null; lastBout?: Bout
 }
 export type View = Omit<Game, 'hands' | 'deck' | 'swapOwner'> & {
   hand: Card[]; counts: number[]; remaining: number; seat: number
@@ -145,14 +151,18 @@ function finishBout(g: Game, taking: boolean) {
   if (taking) g.hands[g.defender].push(...table)
   else g.discard.push(...table)
   const order = [...clockwise(g, g.original).filter(seat => seat !== g.defender), g.defender]
+  const draws: Bout['draws'] = []
   for (const seat of order) {
+    const remaining = g.deck.length
     while (g.hands[seat].length < 6 && g.deck.length) {
       const card = g.deck.shift()!
       g.hands[seat].push(card)
       if (card === lowTrump(g) && card !== g.face) g.swapOwner = seat
       if (card === g.face) g.faceOwner = seat
     }
+    if (g.deck.length !== remaining) draws.push({ seat, count: remaining - g.deck.length })
   }
+  g.lastBout = { round: g.round, collectedBy: taking ? g.defender : null, cards: table, draws }
   const holding = g.hands.flatMap((hand, seat) => hand.length ? [seat] : [])
   g.pairs = []
   g.passed = []
@@ -240,10 +250,10 @@ export function play(g: Game, seat: number, requested: Action): Game {
 
 export function publicView(g: Game, seat: number): View {
   const { mode, face, trump, discard, pairs, attacker, original, defender, turn,
-    dealer, stage, limit, round, passed, faceOwner, result, hands, deck } = g
+    dealer, stage, limit, round, passed, faceOwner, result, lastBout, hands, deck } = g
   return {
     mode, face, trump, discard, pairs, attacker, original, defender, turn,
-    dealer, stage, limit, round, passed, faceOwner, result,
+    dealer, stage, limit, round, passed, faceOwner, result, lastBout,
     hand: hands[seat], counts: hands.map(hand => hand.length),
     remaining: deck.length, seat, actions: legalActions(g, seat),
     known: hands.map((_, player) => g.faceOwner === player ? [g.face] : []),

@@ -61,6 +61,15 @@ export function rulesCases() {
     const game=lessonGame(i)
     const after=play(game,0,action)
     assertCards(after)
+    if(i===0 || i===5) {
+      const bout = publicView(after,0).lastBout
+      assert.ok(bout)
+      assert.equal(bout.round,game.round)
+      assert.equal(bout.collectedBy,i===5 ? 0 : null)
+      assert.deepEqual(bout.cards,i===5 ? ['h14'] : ['c6','c8'])
+      assert.equal(bout.draws.reduce((sum,draw)=>sum+draw.count,0),game.deck.length-after.deck.length)
+      assert.ok(bout.draws.every(draw=>Object.keys(draw).length===2 && draw.count>0))
+    }
     if(i===5) assert.ok(after.hands[0].includes('h14'))
     if(i===7) {
       assert.equal(after.attacker,0)
@@ -71,7 +80,11 @@ export function rulesCases() {
       const beaten: Game = {...game,pairs:[{ attack:'s9',defense:'s10' }]}
       assert.ok(!legalActions(beaten,0).some(a=>a.type==='transfer'))
     }
-    if(i===8) assert.equal(after.result?.loser,1)
+    if(i===8) {
+      assert.equal(after.result?.loser,1)
+      assert.equal(after.lastBout?.collectedBy,null)
+      assert.deepEqual(after.lastBout?.draws,[])
+    }
   })
   const hand: Card[][] = [['s6'],['s7']]
   const end: Game = { ...lessonGame(8), hands:hand, defender:1, attacker:0, original:0, stage:'lead', turn:0, pairs:[], limit:1 }
