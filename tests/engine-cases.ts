@@ -51,6 +51,10 @@ export function rulesCases() {
     const view=publicView(g,0)
     assert.ok(!('hands' in view)&&!('deck' in view)&&!('swapOwner' in view))
     assert.deepEqual(view.hand,g.hands[0])
+    const deal = view.events?.[0]
+    assert.ok(deal?.type === 'deal')
+    assert.deepEqual(deal.draws.find(draw=>draw.seat===0)?.cards,g.hands[0])
+    assert.ok(deal.draws.every(draw=>draw.seat===0||!('cards' in draw)))
     assert.throws(()=>play(g,g.defender,{type:'attack',cards:[g.hands[g.defender][0]]}))
     const illegal = allCards.find(card=>!g.hands[g.turn].includes(card))!
     assert.throws(()=>play(g,g.turn,{type:'attack',cards:[illegal]}))
@@ -69,12 +73,20 @@ export function rulesCases() {
       assert.deepEqual(bout.cards,i===5 ? ['h14'] : ['c6','c8'])
       assert.equal(bout.draws.reduce((sum,draw)=>sum+draw.count,0),game.deck.length-after.deck.length)
       assert.ok(bout.draws.every(draw=>Object.keys(draw).length===2 && draw.count>0))
+      const events = publicView(after,0).events
+      const resolution = events?.at(-1)
+      assert.ok(resolution?.type==='resolve')
+      assert.ok(resolution.draws.every(draw=>draw.seat===0||!('cards' in draw)))
+      assert.equal(events?.at(-2)?.type,i===5 ? 'take' : 'defend')
     }
     if(i===5) assert.ok(after.hands[0].includes('h14'))
     if(i===7) {
       assert.equal(after.attacker,0)
       assert.equal(after.defender,1)
       assert.equal(after.pairs.length,2)
+      const transfer = after.events?.at(-1)
+      assert.ok(transfer?.type==='transfer')
+      assert.equal(transfer.to,1)
       const short = {...game,hands:[game.hands[0],[game.hands[1][0]]] }
       assert.ok(!legalActions(short,0).some(a=>a.type==='transfer'))
       const beaten: Game = {...game,pairs:[{ attack:'s9',defense:'s10' }]}

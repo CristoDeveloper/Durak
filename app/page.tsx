@@ -1,3 +1,3 @@
-import Durak from './durak'
+import Arcade from './arcade'
 
-export default function Page() { return <Durak /> }
+export default function Page() { return <Arcade /> }

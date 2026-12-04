@@ -23,13 +23,19 @@ export function CardFace({ card, back = false }: { card?: Card; back?: boolean }
 
 export const cardName = (card: Card, t: Translate) => `${rankLabel(card)} ${t(suitOf(card))}`
 
-export function CardButton({ card, t, legal, active, onClick, index, motionOn }: {
-  card: Card; t: Translate; legal: boolean; active: boolean; index: number; motionOn: boolean; onClick: (extend: boolean) => void
+export function CardButton({ card, t, legal, playable, active, onClick, speed, locked, masked, onDrag }: {
+  card: Card; t: Translate; legal: boolean; playable: boolean; active: boolean; speed: number; locked: boolean
+  masked: boolean; onClick: (extend: boolean) => void; onDrag: (card: Card | null) => void
 }) {
   return <motion.button type="button" className={`card-button ${legal ? 'is-legal' : ''} ${active ? 'is-selected' : ''}`}
-    initial={motionOn ? { opacity: 0, y: 16 } : false} animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: Math.min(index, 6) * 0.035, duration: motionOn ? 0.22 : 0 }}
-    aria-label={cardName(card, t)} aria-pressed={active} draggable={legal}
-    onDragStartCapture={event => event.dataTransfer.setData('text/plain', card)}
+    layout={speed > 0 ? 'position' : false} transition={{ layout: { duration: 0.19 * speed } }}
+    data-card-destination={`hand-${card}`} data-masked={masked} disabled={locked}
+    aria-label={cardName(card, t)} aria-pressed={active} draggable={playable && !locked}
+    onDragStartCapture={event => {
+      event.dataTransfer.effectAllowed = 'move'
+      event.dataTransfer.setData('text/plain', card)
+      onDrag(card)
+    }}
+    onDragEndCapture={() => onDrag(null)}
     onClick={event => onClick(event.shiftKey)}><CardFace card={card} /></motion.button>
 }

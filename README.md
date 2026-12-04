@@ -1,6 +1,6 @@
-# Durak
+# Eclipsar Play
 
-Classic Podkidnoy and Transfer Perevodnoy Durak for 2–6 players. Play locally against four levels of bots, learn through nine playable lessons, or create an online table. Choose English, Italian, Russian, Ukrainian or Spanish in the header.
+Eclipsar Play is a browser arcade. Durak, its first game, supports Classic Podkidnoy and Transfer Perevodnoy for 2–6 players. Play locally against four levels of bots, learn through nine playable lessons, or create an online table. In Durak, Settings offers Normal, Fast or Instant animations and optional game hints.
 
 ## Run locally
 

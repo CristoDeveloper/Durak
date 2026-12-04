@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { chooseMove, levels } from './bot'
+import { actionPace } from './presentation'
 import { allCards, createGame, forfeit, legalActions, play, publicView, shuffle, type Action, type Game } from './game'
 import { emotes, timerOptions, type Listing, type Member, type Profile, type RoomSettings, type RoomView } from './online'
 import type { NextRequest } from 'next/server'
@@ -81,7 +82,7 @@ function queue(room: Room) {
   const g = room.game
   const now = Date.now()
   room.deadline = g && !g.result && room.timer ? now + room.timer * 1000 : null
-  room.botAt = g && !g.result && room.members[g.turn].bot ? now + randomInt(450, 1050) : null
+  room.botAt = g && !g.result && room.members[g.turn].bot ? now + actionPace(g.events?.at(-1)) + randomInt(260, 590) : null
   if (g?.result) room.status = 'ended'
 }
 

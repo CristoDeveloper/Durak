@@ -1,17 +1,20 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import Link from 'next/link'
 import { chooseMove, levels, type Level } from '../lib/bot'
 import { allCards, createGame, play, publicView, sameAction, shuffle, type Action, type Game, type Mode } from '../lib/game'
 import { errorText, languages, translate, type Key, type Locale, type Translate } from '../lib/i18n'
 import { emotes, timerOptions, type Leader, type Listing, type Member, type Profile, type RoomSettings, type RoomView } from '../lib/online'
 import { copy, goals, lessonGame } from '../lib/tutorial'
+import { durakPath } from '../lib/brand'
+import { actionPace, speeds, tempo, type AnimationSpeed, type TableSound } from '../lib/presentation'
 import { CardFace, Mark } from './cards'
 import { Avatar, Table } from './table'
 
 type Screen = 'home' | 'bots' | 'online' | 'tutorial' | 'rules' | 'leaderboard' | 'profile' | 'settings' | 'auth' | 'lobby' | 'game'
-type Preferences = { locale: Locale; sound: boolean; animation: boolean }
-const initialPrefs: Preferences = { locale: 'en', sound: true, animation: true }
+type Preferences = { locale: Locale; sound: boolean; speed: AnimationSpeed; hints: boolean }
+const initialPrefs: Preferences = { locale: 'en', sound: true, speed: 'normal', hints: true }
 const initialSettings: RoomSettings = { mode: 'classic', size: 2, timer: 45, visibility: 'private', bots: false, level: 'normal' }
 const screens: Screen[] = ['home','bots','online','tutorial','rules','leaderboard','profile','settings','auth','lobby','game']
 
@@ -152,21 +155,25 @@ export default function Durak() {
     }
   },[])
 
-  function sound() {
+  const sound = useCallback((kind?: TableSound) => {
     if (!prefs.sound) return
     try {
       const ctx = audio.current ??= new AudioContext()
       if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined)
+      if (!kind) return
+      const pitch: Record<TableSound, number> = { deal: 215, attack: 158, defend: 195, transfer: 280, take: 122, discard: 105, draw: 241, win: 440, loss: 185 }
+      const ending = kind === 'win' || kind === 'loss'
+      const duration = ending ? 0.24 : 0.095
       const oscillator = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime
-      oscillator.type = 'triangle'
-      oscillator.frequency.setValueAtTime(175,now)
-      oscillator.frequency.exponentialRampToValueAtTime(75,now+0.065)
-      gain.gain.setValueAtTime(0.055,now)
-      gain.gain.exponentialRampToValueAtTime(0.001,now+0.09)
+      oscillator.type = ending ? 'sine' : 'triangle'
+      oscillator.frequency.setValueAtTime(pitch[kind],now)
+      oscillator.frequency.exponentialRampToValueAtTime(pitch[kind] * (kind === 'win' ? 1.5 : 0.65),now+duration*0.8)
+      gain.gain.setValueAtTime(0.025,now)
+      gain.gain.exponentialRampToValueAtTime(0.001,now+duration)
       oscillator.connect(gain); gain.connect(ctx.destination)
-      oscillator.start(now); oscillator.stop(now+0.09)
+      oscillator.start(now); oscillator.stop(now+duration)
     } catch { /* Audio is optional. */ }
-  }
+  }, [prefs.sound])
 
   function prefsUpdate(next: Preferences) {
     setPrefs(next)
@@ -184,8 +191,11 @@ export default function Durak() {
     const setup = window.setTimeout(() => {
       initialRoute()
       try {
-        const local = JSON.parse(localStorage.getItem('durak:preferences') ?? 'null') as Preferences | null
-        if (local && local.locale in languages) { setPrefs(local); document.documentElement.lang = local.locale }
+        const local = JSON.parse(localStorage.getItem('durak:preferences') ?? 'null') as (Partial<Preferences> & { animation?: boolean }) | null
+        if (local?.locale && Object.hasOwn(languages,local.locale)) {
+          setPrefs({ ...initialPrefs, ...local, speed: local.speed && speeds.includes(local.speed) ? local.speed : local.animation === false ? 'instant' : 'normal' })
+          document.documentElement.lang = local.locale
+        }
       } catch { /* Use defaults if storage is unavailable or corrupt. */ }
       setBoot(true)
     }, 0)
@@ -267,9 +277,9 @@ export default function Durak() {
     const timer = setTimeout(() => {
       const next = chooseMove(publicView(game,game.turn),botLevel)
       if (next) setGame(old => old === game ? play(game,game.turn,next) : old)
-    },430+Math.random()*490)
+    },Math.max(300,actionPace(game.events?.at(-1))*tempo[prefs.speed])+180+Math.random()*340)
     return () => clearTimeout(timer)
-  },[botLevel,game,room,screen])
+  },[botLevel,game,prefs.speed,room,screen])
 
   useEffect(() => {
     if (screen !== 'tutorial' || lessonState !== 'bot') return
@@ -277,11 +287,12 @@ export default function Durak() {
       const next = chooseMove(publicView(lessonGameState,1),'normal',() => 0.3)
       if (next) setLessonGameState(play(lessonGameState,1,next))
       setLessonState('done')
-    },530)
+    },Math.max(420,actionPace(lessonGameState.events?.at(-1))*tempo[prefs.speed]+160))
     return () => clearTimeout(timer)
-  },[lessonGameState,lessonState,screen])
+  },[lessonGameState,lessonState,prefs.speed,screen])
 
   function practice() {
+    sound()
     setRoom(null);roomCode.current=''
     setBotLevel(config.level)
     const last = game?.result?.reason === 'cards' && game.hands.length === config.size && game.mode === config.mode ? game.result.loser ?? undefined : undefined
@@ -333,12 +344,13 @@ export default function Durak() {
     name:seat ? `Bot ${seat}` : t('you'),avatar:seat,ready:true,bot:seat ? botLevel:undefined,
   })) ?? []
   const roomNav = activeCode && <button className="nav-link" onClick={() => setScreen(room?.status === 'lobby' ? 'lobby' : 'game')}>{t('rejoin')}</button>
-  const motionOn = prefs.animation
+  const motionOn = prefs.speed !== 'instant'
 
   return <div className="shell" data-motion={motionOn ? 'on' : 'off'}>
     <header className="site-header"><div className="header-inner">
       <button className="brand" aria-label="Durak" onClick={() => go('home')}><Mark /><span>DURAK</span></button>
       <nav aria-label={t('home')}>
+        <Link className="nav-link" href="/">{t('arcade')}</Link>
         {(['online','bots','tutorial','leaderboard'] as const).map(item => <button key={item}
           className={`nav-link ${screen === item ? 'active' : ''}`} onClick={() => go(item)}>{t(item)}</button>)}
         {roomNav}
@@ -385,7 +397,7 @@ export default function Durak() {
       {screen === 'lobby' && room && <>
         <PageHeading title={t('lobby')} text={`${t(room.mode)} · ${t(room.visibility)} · ${formatTime(room.timer,t)}`} />
         <section className="panel narrow"><div className="section-title"><h2>{room.code}</h2><button className="text-button" onClick={() => void perform(async () => {
-          await navigator.clipboard.writeText(location.origin+`/?room=${room.code}`);setNotice('copied')
+          await navigator.clipboard.writeText(location.origin+durakPath+`?room=${room.code}`);setNotice('copied')
         })}>{t('copy')}</button></div>
           {Array.from({ length:room.size },(_,seat) => {
             const member = room.members[seat]
@@ -399,7 +411,7 @@ export default function Durak() {
             <Button onClick={() => roomAction('leave')} disabled={busy}>{t('leave')}</Button></div>
         </section></>}
       {screen === 'game' && (room?.game || game) && <Table key={room?.matchId ?? room?.code ?? localTable} view={room?.game ?? publicView(game!,0)}
-        members={room?.members ?? localMembers} t={t} motionOn={motionOn} deadline={room?.deadline} now={now}
+        members={room?.members ?? localMembers} t={t} speed={prefs.speed} hints={prefs.hints} sound={sound} deadline={room?.deadline} now={now}
         emote={room?.emote} busy={busy} act={action => {
           sound()
           if(room) roomAction('action',{action,version:room.version,requestId:crypto.randomUUID()})
@@ -422,7 +434,7 @@ export default function Durak() {
             {lessonState === 'done' && <div className="actions"><strong>{t('complete')}</strong><Button onClick={() => resetLesson(lesson)}>{t('replay')}</Button>
               {lesson < goals.length-1 && <Button gold onClick={() => resetLesson(lesson+1)}>{t('next')} →</Button>}</div>}</section>
             <Table key={lesson} view={publicView(lessonGameState,0)} members={lessonMembers} t={t} act={tutorialMove}
-              restart={() => resetLesson(lesson)} motionOn={motionOn} goal={goals[lesson]} busy={lessonState!=='play'}/></div>
+              restart={() => resetLesson(lesson)} speed={prefs.speed} hints={prefs.hints} sound={sound} goal={goals[lesson]} busy={lessonState!=='play'}/></div>
         </div></>}
       {screen === 'auth' && <>
         <PageHeading title={t(register?'register':'signIn')}/><section className="panel narrow">
@@ -453,7 +465,9 @@ export default function Durak() {
           <Field name={t('language')}><select value={prefs.locale} onChange={e => prefsUpdate({...prefs,locale:e.target.value as Locale})}>
             {Object.entries(languages).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
           <label className="check"><input type="checkbox" checked={prefs.sound} onChange={e => prefsUpdate({...prefs,sound:e.target.checked})}/>{t('sound')}</label>
-          <label className="check"><input type="checkbox" checked={prefs.animation} onChange={e => prefsUpdate({...prefs,animation:e.target.checked})}/>{t('animations')}</label>
+          <label className="check"><input type="checkbox" checked={prefs.hints} onChange={e => prefsUpdate({...prefs,hints:e.target.checked})}/>{t('hints')}</label>
+          <Field name={t('animationSpeed')}><select value={prefs.speed} onChange={event => prefsUpdate({...prefs,speed:event.target.value as AnimationSpeed})}>
+            {speeds.map(speed => <option key={speed} value={speed}>{t(speed)}</option>)}</select></Field>
           {room && <Button onClick={() => acceptRoom(room)}>{t('rejoin')}</Button>}
         </section></>}
     </main>

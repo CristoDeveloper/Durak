@@ -1,4 +1,11 @@
 const en = {
+  arcade: 'Arcade', animationSpeed: 'Animation speed', fast: 'Fast', instant: 'Instant', hints: 'Game hints',
+  actionLog: 'Recent actions', dealEvent: 'Cards dealt', attackEvent: '{player} attacks', defendEvent: '{player} defends',
+  passEvent: '{player} passes', transferEvent: '{player} transfers the attack to {target}', defendedEvent: 'Attack successfully defended',
+  watchAttack: 'Waiting for an attack', watchDefense: 'Waiting for a defense', watchThrow: 'Waiting for more attack cards',
+  drawing: 'Cards are moving', endAttack: 'End attack', pickTransfer: 'Select a matching card to transfer the attack.',
+  wrongRank: 'Add a card with a rank already on the table.', cannotBeat: 'This card cannot beat an uncovered attack.',
+  useMarkedTarget: 'Drop the card on a highlighted space.', waitTurn: 'Wait until it’s your turn.',
   home: 'Home', online: 'Play online', bots: 'Play vs bots', tutorial: 'Learn to play', rules: 'Rules',
   leaderboard: 'Leaderboard', profile: 'Profile', settings: 'Settings', signIn: 'Sign in', register: 'Create account',
   logout: 'Sign out', classic: 'Classic', transfer: 'Transfer', easy: 'Easy', normal: 'Normal', hard: 'Hard', expert: 'Expert',
@@ -51,6 +58,13 @@ export const languages: Record<Locale, string> = {
 export type Translate = (key: Key) => string
 
 const it: Partial<Record<Key, string>> = {
+  arcade:'Sala giochi', animationSpeed:'Velocità delle animazioni', fast:'Veloce', instant:'Istantanea', hints:'Suggerimenti di gioco',
+  actionLog:'Ultime azioni', dealEvent:'Carte distribuite', attackEvent:'{player} attacca', defendEvent:'{player} si difende',
+  passEvent:'{player} passa', transferEvent:'{player} trasferisce l’attacco a {target}', defendedEvent:'Attacco respinto',
+  watchAttack:'In attesa dell’attacco', watchDefense:'In attesa della difesa', watchThrow:'In attesa di altre carte di attacco',
+  drawing:'Carte in movimento', endAttack:'Termina attacco', pickTransfer:'Scegli una carta dello stesso valore per trasferire l’attacco.',
+  wrongRank:'Puoi aggiungere una carta di un valore già sul tavolo.', cannotBeat:'Questa carta non batte nessun attacco ancora scoperto.',
+  useMarkedTarget:'Rilascia la carta su uno spazio evidenziato.', waitTurn:'Aspetta che tocchi a te.',
   turnOf:'Turno di {player}', attacker:'Attaccante', defender:'Difensore',
   leadHint:'Gioca una carta per aprire l’attacco.', defendHint:'Batti le carte di attacco o raccogli il tavolo.',
   transferHint:'Batti l’attacco, trasferiscilo con una carta dello stesso valore oppure raccogli il tavolo.',
@@ -72,6 +86,13 @@ const it: Partial<Record<Key, string>> = {
   offline:'I servizi online sono temporaneamente indisponibili.',auth:'Accedi per continuare.',invalidMove:'Questa mossa non è disponibile.',badRequest:'Controlla i valori e riprova.',credentials:'Verifica i requisiti di nome utente e password.',nameTaken:'Nome utente già in uso.',loginFailed:'Nome utente o password errati.',missingRoom:'Stanza non disponibile. Controlla il codice.',full:'Stanza piena o partita già iniziata.',stale:'Il tavolo è cambiato. Sincronizzazione in corso…',rate:'Troppe richieste. Riprova tra poco.',notReady:'Aspetta che tutti siano pronti e i posti siano occupati.',forbidden:'Azione non consentita in questa stanza.',unknown:'Qualcosa è andato storto. Riprova.',illegal:'Questa mossa non è più disponibile.',loading:'Caricamento…',hello:'Ciao!',nice:'Bella mossa!',think:'Ci penso…',gg:'Bella partita!',emotes:'Emote',firstWin:'Prima vittoria',veteran:'Abitué del tavolo',hotStreak:'Tre di fila',s:'Picche',h:'Cuori',c:'Fiori',d:'Quadri',
 }
 const ru: Partial<Record<Key,string>> = {
+  arcade:'Аркада', animationSpeed:'Скорость анимации', fast:'Быстро', instant:'Мгновенно', hints:'Игровые подсказки',
+  actionLog:'Последние ходы', dealEvent:'Карты розданы', attackEvent:'{player} атакует', defendEvent:'{player} защищается',
+  passEvent:'{player} пасует', transferEvent:'{player} переводит атаку на {target}', defendedEvent:'Атака отбита',
+  watchAttack:'Ожидание атаки', watchDefense:'Ожидание защиты', watchThrow:'Ожидание дополнительных карт',
+  drawing:'Карты в движении', endAttack:'Завершить атаку', pickTransfer:'Выберите карту того же достоинства для перевода.',
+  wrongRank:'Подкиньте карту достоинства, которое уже есть на столе.', cannotBeat:'Эта карта не бьёт ни одну открытую карту атаки.',
+  useMarkedTarget:'Перетащите карту в выделенную область.', waitTurn:'Дождитесь своего хода.',
   turnOf:'Ходит {player}', attacker:'Атакующий', defender:'Защитник',
   leadHint:'Сыграйте карту, чтобы начать атаку.', defendHint:'Отбейте атаку или заберите карты.',
   transferHint:'Отбейте атаку, переведите её картой того же достоинства или заберите карты.',
@@ -87,6 +108,13 @@ const ru: Partial<Record<Key,string>> = {
   signInToPlay:'Войдите, чтобы играть онлайн.',name:'Имя пользователя',password:'Пароль',avatar:'Аватар',signUpHint:'Имя от 2 до 24 символов. Пароль от 8 символов.',save:'Сохранить',saved:'Сохранено',rank:'Рейтинг',wins:'Победы',losses:'Поражения',played:'Матчи',winRate:'Доля побед',streak:'Серия побед',experience:'Опыт',level:'Уровень',achievements:'Достижения',history:'История игр',noHistory:'Здесь появятся ваши онлайн-игры.',noRank:'Здесь появятся первые рейтинговые результаты.',ranked:'Рейтинговая',unranked:'Обычная',won:'Победа',lost:'Поражение',language:'Язык',sound:'Звук',animations:'Анимация',on:'Вкл.',off:'Выкл.',replay:'Повторить урок',next:'Следующий урок',complete:'Урок пройден',retry:'Попробуйте выделенный ход.',playCard:'Сыграть карту',live:'Онлайн',offline:'Сетевые сервисы временно недоступны.',auth:'Войдите, чтобы продолжить.',invalidMove:'Этот ход недоступен.',badRequest:'Проверьте данные и повторите попытку.',credentials:'Проверьте имя и пароль.',nameTaken:'Это имя уже занято.',loginFailed:'Неверное имя или пароль.',missingRoom:'Комната недоступна.',full:'Комната заполнена или игра началась.',stale:'Стол обновился. Синхронизация…',rate:'Слишком много запросов. Попробуйте позже.',notReady:'Дождитесь готовности всех игроков.',forbidden:'Действие недоступно.',unknown:'Произошла ошибка.',illegal:'Этот ход уже недоступен.',loading:'Загрузка…',hello:'Привет!',nice:'Хороший ход!',think:'Думаю…',gg:'Хорошая игра!',emotes:'Реакции',firstWin:'Первая победа',veteran:'Завсегдатай',hotStreak:'Три подряд',s:'Пики',h:'Червы',c:'Трефы',d:'Бубны',
 }
 const uk: Partial<Record<Key,string>> = {
+  arcade:'Аркада', animationSpeed:'Швидкість анімації', fast:'Швидко', instant:'Миттєво', hints:'Ігрові підказки',
+  actionLog:'Останні ходи', dealEvent:'Карти роздано', attackEvent:'{player} атакує', defendEvent:'{player} захищається',
+  passEvent:'{player} пасує', transferEvent:'{player} переводить атаку на {target}', defendedEvent:'Атаку відбито',
+  watchAttack:'Очікування атаки', watchDefense:'Очікування захисту', watchThrow:'Очікування додаткових карт',
+  drawing:'Карти в русі', endAttack:'Завершити атаку', pickTransfer:'Виберіть карту того самого рангу для переведення.',
+  wrongRank:'Підкиньте карту рангу, який уже є на столі.', cannotBeat:'Ця карта не б’є жодної відкритої карти атаки.',
+  useMarkedTarget:'Перетягніть карту у виділену область.', waitTurn:'Зачекайте свого ходу.',
   turnOf:'Ходить {player}', attacker:'Нападник', defender:'Захисник',
   leadHint:'Зіграйте карту, щоб почати атаку.', defendHint:'Відбийте атаку або заберіть карти.',
   transferHint:'Відбийте атаку, переведіть її картою того самого рангу або заберіть карти.',
@@ -102,6 +130,13 @@ const uk: Partial<Record<Key,string>> = {
   signInToPlay:'Увійдіть, щоб грати онлайн.',name:'Ім’я користувача',password:'Пароль',avatar:'Аватар',signUpHint:'Ім’я від 2 до 24 символів. Пароль від 8 символів.',save:'Зберегти',saved:'Збережено',rank:'Рейтинг',wins:'Перемоги',losses:'Поразки',played:'Ігри',winRate:'Частка перемог',streak:'Серія перемог',experience:'Досвід',level:'Рівень',achievements:'Досягнення',history:'Історія ігор',noHistory:'Тут з’являться ваші онлайн-ігри.',noRank:'Тут з’являться перші рейтингові результати.',ranked:'Рейтингова',unranked:'Товариська',won:'Перемога',lost:'Поразка',language:'Мова',sound:'Звук',animations:'Анімація',on:'Увімк.',off:'Вимк.',replay:'Повторити урок',next:'Наступний урок',complete:'Урок завершено',retry:'Спробуйте виділений хід.',playCard:'Зіграти карту',live:'Онлайн',offline:'Онлайн-сервіси тимчасово недоступні.',auth:'Увійдіть, щоб продовжити.',invalidMove:'Цей хід недоступний.',badRequest:'Перевірте дані та спробуйте ще раз.',credentials:'Перевірте ім’я та пароль.',nameTaken:'Це ім’я вже зайняте.',loginFailed:'Хибне ім’я або пароль.',missingRoom:'Кімната недоступна.',full:'Кімната заповнена або гра вже почалась.',stale:'Стіл оновився. Синхронізація…',rate:'Забагато запитів. Спробуйте пізніше.',notReady:'Зачекайте, поки всі будуть готові.',forbidden:'Дія недоступна.',unknown:'Сталася помилка.',illegal:'Цей хід уже недоступний.',loading:'Завантаження…',hello:'Вітаю!',nice:'Гарний хід!',think:'Думаю…',gg:'Гарна гра!',emotes:'Реакції',firstWin:'Перша перемога',veteran:'Постійний гравець',hotStreak:'Три поспіль',s:'Піки',h:'Чирви',c:'Трефи',d:'Бубни',
 }
 const es: Record<Key, string> = {
+  arcade:'Sala de juegos', animationSpeed:'Velocidad de animación', fast:'Rápida', instant:'Instantánea', hints:'Ayuda de juego',
+  actionLog:'Últimas jugadas', dealEvent:'Cartas repartidas', attackEvent:'{player} ataca', defendEvent:'{player} se defiende',
+  passEvent:'{player} pasa', transferEvent:'{player} transfiere el ataque a {target}', defendedEvent:'Ataque rechazado',
+  watchAttack:'Esperando el ataque', watchDefense:'Esperando la defensa', watchThrow:'Esperando más cartas de ataque',
+  drawing:'Cartas en movimiento', endAttack:'Terminar ataque', pickTransfer:'Elige una carta del mismo valor para transferir el ataque.',
+  wrongRank:'Añade una carta de un valor que ya esté en la mesa.', cannotBeat:'Esta carta no cubre ningún ataque pendiente.',
+  useMarkedTarget:'Suelta la carta en una zona resaltada.', waitTurn:'Espera a que llegue tu turno.',
   turnOf:'Turno de {player}', attacker:'Atacante', defender:'Defensa',
   leadHint:'Juega una carta para iniciar el ataque.', defendHint:'Cubre las cartas de ataque o recoge las cartas.',
   transferHint:'Cubre el ataque, transfiérelo con una carta del mismo valor o recoge las cartas.',

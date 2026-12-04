@@ -16,11 +16,21 @@ export type Bout = {
   cards: Card[]
   draws: { seat: number; count: number }[]
 }
+export type Draw = { seat: number; count: number; cards?: Card[] }
+type TableEvent =
+  | { type: 'deal'; draws: Draw[] }
+  | { type: 'attack'; seat: number; cards: Card[] }
+  | { type: 'defend'; seat: number; card: Card; against: Card }
+  | { type: 'transfer'; seat: number; cards: Card[]; to: number }
+  | { type: 'take' | 'pass' | 'swap' | 'forfeit'; seat: number }
+  | { type: 'resolve'; bout: Bout; draws: Draw[] }
+export type GameEvent = TableEvent & { id: number }
 export type Game = {
   mode: Mode; hands: Card[][]; deck: Card[]; face: Card; trump: Suit; discard: Card[]
   pairs: Pair[]; attacker: number; original: number; defender: number; turn: number
   dealer: number; stage: Stage; limit: number; round: number; passed: number[]
   swapOwner: number | null; faceOwner: number | null; result: Result | null; lastBout?: Bout
+  events?: GameEvent[]
 }
 export type View = Omit<Game, 'hands' | 'deck' | 'swapOwner'> & {
   hand: Card[]; counts: number[]; remaining: number; seat: number
@@ -35,6 +45,11 @@ export const rankLabel = (card: Card) => courtLabels[rankOf(card)] ?? String(ran
 export const glyph: Record<Suit, string> = { s: '♠', h: '♥', c: '♣', d: '♦' }
 const capacity = (hand: Card[]) => Math.min(6, hand.length)
 const lowTrump = (g: Game): Card => `${g.trump}6`
+
+function record(game: Game, event: TableEvent) {
+  const id = (game.events?.at(-1)?.id ?? 0) + 1
+  game.events = [...(game.events ?? []).slice(-23), { ...event, id }]
+}
 
 export function shuffle<T>(values: readonly T[], index: (size: number) => number): T[] {
   const shuffled = [...values]
@@ -68,12 +83,16 @@ export function createGame(seats: number, mode: Mode, pack: Card[], lastLoser?: 
   const defender = (attacker + 1) % seats
   const swap = hands.findIndex(hand => hand.includes(`${trump}6`))
   const deck = seats === 6 ? [] : [...pack.slice(seats * 6 + 1), face]
-  return {
+  const game: Game = {
     mode, hands, deck, face, trump, discard: [], pairs: [], attacker, defender,
     original: attacker, turn: attacker, dealer, stage: 'lead', limit: 6, round: 1,
     passed: [], swapOwner: deck.length && swap >= 0 ? swap : null,
     faceOwner: seats === 6 ? dealer : null, result: null,
   }
+  record(game, {
+    type: 'deal', draws: clockwise(game, (dealer + 1) % seats).map(seat => ({ seat, count: 6, cards: [...hands[seat]] })),
+  })
+  return game
 }
 
 export function beats(attack: Card, defense: Card, trump: Suit): boolean {
@@ -151,18 +170,23 @@ function finishBout(g: Game, taking: boolean) {
   if (taking) g.hands[g.defender].push(...table)
   else g.discard.push(...table)
   const order = [...clockwise(g, g.original).filter(seat => seat !== g.defender), g.defender]
-  const draws: Bout['draws'] = []
+  const draws: Draw[] = []
   for (const seat of order) {
-    const remaining = g.deck.length
+    const cards: Card[] = []
     while (g.hands[seat].length < 6 && g.deck.length) {
       const card = g.deck.shift()!
       g.hands[seat].push(card)
+      cards.push(card)
       if (card === lowTrump(g) && card !== g.face) g.swapOwner = seat
       if (card === g.face) g.faceOwner = seat
     }
-    if (g.deck.length !== remaining) draws.push({ seat, count: remaining - g.deck.length })
+    if (cards.length) draws.push({ seat, count: cards.length, cards })
   }
-  g.lastBout = { round: g.round, collectedBy: taking ? g.defender : null, cards: table, draws }
+  g.lastBout = {
+    round: g.round, collectedBy: taking ? g.defender : null, cards: table,
+    draws: draws.map(({ seat, count }) => ({ seat, count })),
+  }
+  record(g, { type: 'resolve', bout: g.lastBout, draws })
   const holding = g.hands.flatMap((hand, seat) => hand.length ? [seat] : [])
   g.pairs = []
   g.passed = []
@@ -197,7 +221,7 @@ function remove(g: Game, seat: number, card: Card) {
 export function play(g: Game, seat: number, requested: Action): Game {
   const action = legalActions(g, seat).find(a => sameAction(a, requested))
   if (!action) throw new Error('Illegal move')
-  const next = structuredClone(g)
+  const next = { ...structuredClone({ ...g, events: undefined }), events: g.events }
   switch (action.type) {
     case 'swap': {
       const face = next.face
@@ -209,6 +233,7 @@ export function play(g: Game, seat: number, requested: Action): Game {
       next.hands[seat].push(face)
       next.face = low
       next.faceOwner = next.deck.length ? null : owner
+      record(next, { type: 'swap', seat })
       break
     }
     case 'attack':
@@ -223,6 +248,9 @@ export function play(g: Game, seat: number, requested: Action): Game {
         next.attacker = seat
         next.defender = nextHolding(next, seat)!
         next.limit = capacity(next.hands[next.defender])
+        record(next, { type: 'transfer', seat, cards: action.cards, to: next.defender })
+      } else {
+        record(next, { type: 'attack', seat, cards: action.cards })
       }
       if (next.stage === 'pickup') offerThrow(next, true)
       else {
@@ -233,14 +261,17 @@ export function play(g: Game, seat: number, requested: Action): Game {
     }
     case 'defend':
       remove(next, seat, action.card)
+      record(next, { type: 'defend', seat, card: action.card, against: next.pairs[action.target].attack })
       next.pairs[action.target].defense = action.card
       if (next.pairs.every(pair => pair.defense)) offerThrow(next, false)
       break
     case 'take':
+      record(next, { type: 'take', seat })
       next.passed = []
       offerThrow(next, true)
       break
     case 'pass':
+      record(next, { type: 'pass', seat })
       next.passed.push(seat)
       offerThrow(next, next.stage === 'pickup')
       break
@@ -250,17 +281,22 @@ export function play(g: Game, seat: number, requested: Action): Game {
 
 export function publicView(g: Game, seat: number): View {
   const { mode, face, trump, discard, pairs, attacker, original, defender, turn,
-    dealer, stage, limit, round, passed, faceOwner, result, lastBout, hands, deck } = g
+    dealer, stage, limit, round, passed, faceOwner, result, lastBout, hands, deck, events } = g
   return {
     mode, face, trump, discard, pairs, attacker, original, defender, turn,
     dealer, stage, limit, round, passed, faceOwner, result, lastBout,
     hand: hands[seat], counts: hands.map(hand => hand.length),
     remaining: deck.length, seat, actions: legalActions(g, seat),
     known: hands.map((_, player) => g.faceOwner === player ? [g.face] : []),
+    events: events?.map(event => 'draws' in event ? {
+      ...event, draws: event.draws.map(draw => draw.seat === seat ? draw : { seat: draw.seat, count: draw.count }),
+    } : event),
   }
 }
 
 export function forfeit(game: Game, seat: number): Game {
   if (game.result) return game
-  return { ...game, stage: 'end', result: { loser: seat, reason: 'forfeit' } }
+  const next: Game = { ...game, stage: 'end', result: { loser: seat, reason: 'forfeit' } }
+  record(next, { type: 'forfeit', seat })
+  return next
 }

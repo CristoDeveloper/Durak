@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 
 test('guest starts a bot game and completes a lesson', async ({ page }) => {
   await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Eclipsar Play' })).toBeVisible()
+  await page.getByRole('link', { name: 'Start game' }).click()
   await expect(page.getByRole('heading', { name: 'A better hand. A smarter play.' })).toBeVisible()
   await page.locator('.hero').getByRole('button', { name:'Play vs bots' }).click()
   await page.getByLabel('Variant').selectOption('transfer')
@@ -25,8 +27,8 @@ test('attack and defense cards are fully visible side by side', async ({ page })
   const pair = page.getByRole('button', { name: '7 Clubs / 8 Clubs' })
   await expect(pair).toBeVisible()
   expect(await pair.evaluate(element => {
-    const attack = element.querySelector(':scope > .card')?.getBoundingClientRect()
-    const defense = element.querySelector('.cover > .card')?.getBoundingClientRect()
+    const attack = element.querySelector('.attack-card > .card')?.getBoundingClientRect()
+    const defense = element.querySelector('.defense-card > .card')?.getBoundingClientRect()
     return !!attack && !!defense && attack.width > 0 && defense.width > 0 && attack.right < defense.left
   })).toBe(true)
 })
