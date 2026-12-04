@@ -18,6 +18,19 @@ test('guest starts a bot game and completes a lesson', async ({ page }) => {
   await expect(page.getByText('Lesson complete',{exact:true})).toBeVisible()
 })
 
+test('attack and defense cards are fully visible side by side', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#tutorial')
+  await page.getByRole('button', { name: /5 Throw in/ }).click()
+  const pair = page.getByRole('button', { name: '7 Clubs / 8 Clubs' })
+  await expect(pair).toBeVisible()
+  expect(await pair.evaluate(element => {
+    const attack = element.querySelector(':scope > .card')?.getBoundingClientRect()
+    const defense = element.querySelector('.cover > .card')?.getBoundingClientRect()
+    return !!attack && !!defense && attack.width > 0 && defense.width > 0 && attack.right < defense.left
+  })).toBe(true)
+})
+
 test('independent accounts join, play, reconnect and record a result', async ({ browser, baseURL }, info) => {
   test.skip(!process.env.DURAK_E2E_ONLINE || info.project.name !== 'desktop', 'Requires the configured online backend')
   const a = await browser.newContext({ baseURL })

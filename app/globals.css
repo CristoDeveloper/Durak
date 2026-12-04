@@ -196,10 +196,26 @@ th { color: var(--muted); }
 .discard-picture { transform: rotate(9deg); }
 .trump-card { display: block; width: 100%; transform: translateX(-28%) rotate(-21deg); }
 .deck-picture > .card { position: absolute; inset: 0; }
-.battle { display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; min-height: 150px; gap: 12px clamp(10px,2vw,25px); }
-.pair { width: var(--board-card); font-size: var(--card-type); position: relative; padding-right: 9px; padding-bottom: 12px; }
-.pair.target { cursor: pointer; filter: drop-shadow(0 0 4px var(--gold)); }
-.cover { position: absolute; width: calc(100% - 9px); left: 15%; top: 16%; }
+.battle {
+  --pair-columns: 3;
+  --pair-gap: clamp(8px,1.5vw,19px);
+  --card-gap: clamp(4px,.75vw,10px);
+  display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center;
+  min-height: 150px; gap: 12px var(--pair-gap);
+}
+.pair {
+  --pair-max: calc(var(--board-card) * 2 + var(--card-gap) + 10px);
+  flex: 0 0 min(var(--pair-max),calc((100% - var(--pair-gap) * (var(--pair-columns) - 1)) / var(--pair-columns)));
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: var(--card-gap);
+  min-width: 0; padding: 4px; font-size: var(--card-type);
+  border: 1px solid #b1c19b39; border-radius: 8px; background: #10251c54;
+}
+.pair:only-child { flex-basis: min(100%,var(--pair-max)); }
+.pair.target { cursor: pointer; border-color: var(--gold); filter: drop-shadow(0 0 4px var(--gold)); }
+.pair:not(:has(> .cover))::after {
+  content: ''; aspect-ratio: 68 / 98; border: 1px dashed #c8d3b64d; border-radius: 6px;
+}
+.cover { min-width: 0; }
 .empty-table { color: #c4d2bf; font-size: 15px; }
 .turn-line { display: flex; align-items: center; gap: 12px; padding: 10px 18px; min-height: 62px; background: #242d23; border-block: 1px solid #3e4b38; }
 .turn-line.is-mine { background: #373020; border-color: #9c8050; }
@@ -295,7 +311,7 @@ th { color: var(--muted); }
   .seat .avatar { width: 23px; height: 23px; font-size: 13px; }
   .seat small { font-size: 8px; }
   .mini-cards { display: none; }
-  .battle { gap: 8px; min-height: 88px; }
+  .battle { --pair-columns: 2; --pair-gap: 6px; min-height: 88px; }
   .turn-line { min-height: 61px; padding: 8px 11px; gap: 8px; }
   .turn-copy { flex-direction: column; }
   .bout-events { padding: 7px 10px; font-size: 11px; gap: 3px 12px; }
