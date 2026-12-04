@@ -221,9 +221,10 @@ th { color: var(--muted); }
 .event-take { color: #f0cc88; font-weight: 650; }
 .event-draw { color: #aadeac; }
 .hand-area { padding: 8px 13px 11px; min-width: 0; }
-.hand-title { display: flex; justify-content: space-between; align-items: center; color: var(--text); font-weight: 650; }
+.hand-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 7px 16px; }
+.hand-title { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 16px; color: var(--text); font-weight: 650; }
 .hand-title small { color: var(--gold); margin-left: 5px; }
-.hand { display: flex; min-height: calc(var(--hand-card) * 1.44 + 21px); overflow-x: auto; padding: 12px 4px 9px; min-width: 0; gap: 4px; }
+.hand { display: flex; min-height: calc(var(--hand-card) * 1.44 + 21px); overflow-x: auto; overflow-y: hidden; padding: 12px 4px 9px; min-width: 0; gap: 4px; }
 .card-button { font-size: var(--card-type); flex: 0 0 var(--hand-card); min-width: 0; align-self: center; border-radius: 6px; }
 .card-button:first-child { margin-inline-start: auto; }
 .card-button:last-child { margin-inline-end: auto; }
@@ -235,7 +236,7 @@ th { color: var(--muted); }
 .card-button:hover .card, .card-button.is-selected .card { translate: 0 -7px; transition: translate .15s ease; }
 .card-button.is-selected .card { outline: 2px solid #e8c674; }
 .table-actions,.table-footer,.end-panel,.emotes { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.table-actions { min-height: 39px; }
+.table-actions:empty { display: none; }
 .table-actions .button { min-height: 42px; padding: 7px 13px; }
 .table-actions small,.multi-hint { color: var(--muted); }
 .table-footer,.end-panel { justify-content: space-between; border-top: 1px solid #354131; padding: 10px 13px; }

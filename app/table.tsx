@@ -35,7 +35,7 @@ export function Table({ view, members, t, act, restart, motionOn, goal, deadline
     ? t(view.result.loser === null ? 'draw' : view.result.loser === view.seat ? 'loss' : 'win')
     : myTurn ? t('yourTurn') : withPlayer('turnOf', view.turn)
   let turnDetail = view.result ? t('end') : t(labels[view.stage])
-  if (view.stage === 'pickup') turnDetail = withPlayer('takingCards', view.defender)
+  if (view.stage === 'pickup') turnDetail = view.defender === view.seat ? t('youWillTake') : withPlayer('takingCards', view.defender)
   else if (myTurn && view.stage === 'lead') turnDetail = t('leadHint')
   else if (myTurn && view.stage === 'defend') turnDetail = t(view.actions.some(action => action.type === 'transfer') ? 'transferHint' : 'defendHint')
   else if (myTurn && view.stage === 'throw') turnDetail = t('throwHint')
@@ -129,12 +129,12 @@ export function Table({ view, members, t, act, restart, motionOn, goal, deadline
     <div className="bout-feedback" role="status">
       {bout && <div className="bout-events" key={bout.round}>
         <span className={bout.collectedBy === null ? 'event-discard' : 'event-take'}>
-          {bout.collectedBy === null
-            ? t('discardedCards').replace('{count}', String(bout.cards.length))
-            : withPlayer('collectedCards', bout.collectedBy).replace('{count}', String(bout.cards.length))}
+          {(bout.collectedBy === null ? t('discardedCards')
+            : bout.collectedBy === view.seat ? t('youCollected')
+            : withPlayer('collectedCards', bout.collectedBy)).replace('{count}', String(bout.cards.length))}
         </span>
         {bout.draws.map(({ seat, count }) => <span className="event-draw" key={seat}>
-          {withPlayer('drewCards', seat).replace('{count}', String(count))}
+          {(seat === view.seat ? t('youDrew') : withPlayer('drewCards', seat)).replace('{count}', String(count))}
         </span>)}
       </div>}
     </div>
@@ -142,20 +142,22 @@ export function Table({ view, members, t, act, restart, motionOn, goal, deadline
       {view.result.loser !== null && <span>{members[view.result.loser].name} · {view.result.reason === 'forfeit' ? t('forfeited') : 'Durak'}</span>}
       <button className="button gold" onClick={restart}>{t('rematch')} <span aria-hidden>↻</span></button>
     </div> : <div className="hand-area">
-      <div className="hand-title"><span>{t('hand')} <small>{view.hand.length}{role(view.seat) && ` · ${role(view.seat)}`}</small></span>
-        <button className={`text-button ${multiple ? 'selected-text' : ''}`} aria-pressed={multiple} onClick={() => {setMultiple(!multiple);setPicked([])}}>{t('multi')}</button></div>
+      <div className="hand-toolbar">
+        <div className="hand-title"><span>{t('hand')} <small>{view.hand.length}{role(view.seat) && ` · ${role(view.seat)}`}</small></span>
+          <button className={`text-button ${multiple ? 'selected-text' : ''}`} aria-pressed={multiple} onClick={() => {setMultiple(!multiple);setPicked([])}}>{t('multi')}</button></div>
+        <div className="table-actions">
+          {actions.filter(action => !cardsFor(action).length).map(action => <button key={action.type} type="button" disabled={busy}
+            className={`button ${goal && sameAction(action, goal) ? 'gold' : 'quiet'}`}
+            onClick={() => submit(action)}>{t(action.type as 'take' | 'pass' | 'swap')}</button>)}
+          {exact.map(action => <button key={action.type} className="button gold" disabled={busy} onClick={() => submit(action)}>
+            {t(action.type === 'transfer' ? 'transfer' : 'playSelected')}</button>)}
+          {picked.length > 0 && <button className="text-button" onClick={() => setPicked([])}>{t('clear')}</button>}
+          {pendingDefense.length > 0 && <small>{t('chooseTarget')}</small>}
+        </div>
+      </div>
       <div className="hand" data-card-destination={`seat-${view.seat}`}>{orderedHand.map((card, index) => <CardButton key={card} card={card} t={t}
         active={picked.includes(card)} legal={highlight.includes(card)} index={index} motionOn={animations}
         onClick={extend => choose(card, extend)} />)}</div>
-      <div className="table-actions">
-        {actions.filter(action => !cardsFor(action).length).map(action => <button key={action.type} type="button" disabled={busy}
-          className={`button ${goal && sameAction(action, goal) ? 'gold' : 'quiet'}`}
-          onClick={() => submit(action)}>{t(action.type as 'take' | 'pass' | 'swap')}</button>)}
-        {exact.map(action => <button key={action.type} className="button gold" disabled={busy} onClick={() => submit(action)}>
-          {t(action.type === 'transfer' ? 'transfer' : 'playSelected')}</button>)}
-        {picked.length > 0 && <button className="text-button" onClick={() => setPicked([])}>{t('clear')}</button>}
-        {pendingDefense.length > 0 && <small>{t('chooseTarget')}</small>}
-      </div>
       {multiple && <small className="multi-hint">{t('shiftSelect')}</small>}
     </div>}
     {extras}
