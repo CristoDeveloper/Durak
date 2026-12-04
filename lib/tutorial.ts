@@ -47,6 +47,17 @@ const lessons: Record<Locale, Copy[]> = {
     ['Переведіть атаку','До першого захисту можна перевести атаку картою того самого рангу. Зіграйте дев’ятку треф.'],
     ['Не залишайтеся дурнем','Колода порожня. Відбийте атаку останньою картою. Бот залишиться з картою і програє.'],
   ],
+  es: [
+    ['Valores y palos', 'Los valores van del seis al as. Una carta más alta del mismo palo vence a una más baja. Cubre el seis de tréboles.'],
+    ['Palo de triunfo', 'Un triunfo vence a cualquier carta de otro palo. Los corazones son triunfo en esta ronda. Cubre el as de picas con tu seis de corazones.'],
+    ['Inicia un ataque', 'Puedes abrir con cualquier carta. Juega el nueve de diamantes y observa cómo se defiende el bot.'],
+    ['Defiéndete', 'Cubre el ocho de picas con una pica más alta. Guarda el triunfo para otro palo.'],
+    ['Añade una carta', 'Hay un siete y un ocho en la mesa. Puedes añadir una carta de cualquiera de esos valores. Juega el ocho de corazones.'],
+    ['Recoge las cartas', 'Si no puedes o no quieres defenderte, recoge las cartas de la mesa. Así termina tu defensa.'],
+    ['Termina la ronda', 'Todos los ataques están cubiertos. Pasa para descartar las cartas de la mesa y ceder el siguiente ataque al defensor.'],
+    ['Transfiere un ataque', 'Antes de cubrir una carta, puedes jugar otra del mismo valor y pasarle el ataque al siguiente jugador. Usa el nueve de tréboles.'],
+    ['Evita convertirte en el Durak', 'El mazo se ha agotado. Cubre el último ataque con tu última carta. Al bot le queda una carta y se convierte en el Durak.'],
+  ],
 }
 export const copy = (locale: Locale) => lessons[locale]
 export const goals: Action[] = [

@@ -37,8 +37,10 @@ const en = {
   firstWin: 'First escape', veteran: 'Table regular', hotStreak: 'Three in a row', s: 'Spades', h: 'Hearts', c: 'Clubs', d: 'Diamonds',
 } as const
 export type Key = keyof typeof en
-export type Locale = 'en' | 'it' | 'ru' | 'uk'
-export const languages: Record<Locale, string> = { en: 'English', it: 'Italiano', ru: 'Русский', uk: 'Українська' }
+export type Locale = 'en' | 'it' | 'ru' | 'uk' | 'es'
+export const languages: Record<Locale, string> = {
+  en: 'English', it: 'Italiano', ru: 'Русский', uk: 'Українська', es: 'Español',
+}
 export type Translate = (key: Key) => string
 
 const it: Partial<Record<Key, string>> = {
@@ -71,6 +73,48 @@ const uk: Partial<Record<Key,string>> = {
   browser:'Публічні кімнати',join:'Приєднатися',create:'Створити кімнату',quick:'Швидка гра',code:'Код запрошення',public:'Публічна',private:'Приватна',visibility:'Видимість',timer:'Час на хід',none:'Вимк.',fillBots:'Додати ботів на вільні місця',noRooms:'Відкритих кімнат поки немає.',lobby:'Зала очікування',copy:'Скопіювати запрошення',copied:'Посилання скопійовано',ready:'Готовий',waiting:'Очікування',host:'Організатор',leave:'Вийти з кімнати',abandon:'Здатися',readyUp:'Я готовий',unready:'Скасувати готовність',refresh:'Оновити',rejoin:'Підключитись знову',reconnecting:'Перепідключення…',
   signInToPlay:'Увійдіть, щоб грати онлайн.',name:'Ім’я користувача',password:'Пароль',avatar:'Аватар',signUpHint:'Ім’я від 2 до 24 символів. Пароль від 8 символів.',save:'Зберегти',saved:'Збережено',rank:'Рейтинг',wins:'Перемоги',losses:'Поразки',played:'Ігри',winRate:'Частка перемог',streak:'Серія перемог',experience:'Досвід',level:'Рівень',achievements:'Досягнення',history:'Історія ігор',noHistory:'Тут з’являться ваші онлайн-ігри.',noRank:'Тут з’являться перші рейтингові результати.',ranked:'Рейтингова',unranked:'Товариська',won:'Перемога',lost:'Поразка',language:'Мова',sound:'Звук',animations:'Анімація',on:'Увімк.',off:'Вимк.',replay:'Повторити урок',next:'Наступний урок',complete:'Урок завершено',retry:'Спробуйте виділений хід.',playCard:'Зіграти карту',live:'Онлайн',offline:'Онлайн-сервіси тимчасово недоступні.',auth:'Увійдіть, щоб продовжити.',invalidMove:'Цей хід недоступний.',badRequest:'Перевірте дані та спробуйте ще раз.',credentials:'Перевірте ім’я та пароль.',nameTaken:'Це ім’я вже зайняте.',loginFailed:'Хибне ім’я або пароль.',missingRoom:'Кімната недоступна.',full:'Кімната заповнена або гра вже почалась.',stale:'Стіл оновився. Синхронізація…',rate:'Забагато запитів. Спробуйте пізніше.',notReady:'Зачекайте, поки всі будуть готові.',forbidden:'Дія недоступна.',unknown:'Сталася помилка.',illegal:'Цей хід уже недоступний.',loading:'Завантаження…',hello:'Вітаю!',nice:'Гарний хід!',think:'Думаю…',gg:'Гарна гра!',emotes:'Реакції',firstWin:'Перша перемога',veteran:'Постійний гравець',hotStreak:'Три поспіль',s:'Піки',h:'Чирви',c:'Трефи',d:'Бубни',
 }
-const dictionaries = { en, it, ru, uk }
+const es: Record<Key, string> = {
+  home: 'Inicio', online: 'Jugar en línea', bots: 'Jugar contra bots', tutorial: 'Aprender a jugar', rules: 'Reglas',
+  leaderboard: 'Clasificación', profile: 'Perfil', settings: 'Ajustes', signIn: 'Iniciar sesión', register: 'Crear cuenta',
+  logout: 'Cerrar sesión', classic: 'Clásico', transfer: 'Transferencia', easy: 'Fácil', normal: 'Normal', hard: 'Difícil', expert: 'Experto',
+  cardGame: 'EL JUEGO DE CARTAS CLÁSICO', hero: 'Una buena mano.\nUna jugada mejor.',
+  intro: 'Ataca, defiéndete y deshazte de tus cartas. El último jugador con cartas en la mano es el Durak.',
+  practice: 'Practica a tu ritmo', practiceText: 'Elige una variante y el nivel de dificultad. Puedes jugar con hasta cinco bots.',
+  friends: 'Invita a tus amigos a la mesa', friendsText: 'Busca una partida pública o crea una sala privada y comparte la invitación.',
+  learn: 'Aprende jugando', learnText: 'Nueve lecciones prácticas te llevan desde tu primera carta hasta tu primera transferencia.',
+  mode: 'Variante', seats: 'Jugadores', difficulty: 'Dificultad', start: 'Empezar partida', back: 'Atrás', you: 'Tú',
+  deal: 'Reparto', deck: 'Mazo', trump: 'Triunfo', round: 'Ronda', discard: 'Descartes', hand: 'Tu mano', table: 'Mesa',
+  attack: 'Atacar', defend: 'Defender', throw: 'Añadir carta', pass: 'Pasar', take: 'Recoger cartas', swap: 'Cambiar el seis de triunfo',
+  pickup: 'Añadir antes de que recojan', end: 'Fin de la partida', win: '¡Te has salvado!', loss: 'Eres el Durak', draw: 'Empate',
+  forfeited: 'Abandonó la partida', rematch: 'Revancha', otherTurn: 'Esperando a', yourTurn: 'Tu turno',
+  chooseTarget: 'Elige en la mesa la carta que quieres cubrir.', clear: 'Borrar selección', playSelected: 'Jugar cartas seleccionadas',
+  shiftSelect: 'Usa Mayús + clic o el botón de selección para agrupar cartas del mismo valor.', multi: 'Selección múltiple',
+  browser: 'Salas públicas', join: 'Unirse', create: 'Crear sala', quick: 'Partida rápida', code: 'Código de invitación',
+  public: 'Pública', private: 'Privada', visibility: 'Visibilidad', timer: 'Tiempo por jugada', none: 'Desactivado',
+  fillBots: 'Rellenar los puestos libres con bots', noRooms: 'No hay salas públicas abiertas. Crea una o inicia una partida rápida.',
+  lobby: 'Sala de espera', copy: 'Copiar enlace de invitación', copied: 'Enlace copiado', ready: 'Listo', waiting: 'En espera',
+  host: 'Anfitrión', leave: 'Salir de la sala', abandon: 'Abandonar partida', readyUp: 'Ya estoy listo', unready: 'Cancelar disponibilidad',
+  refresh: 'Actualizar', rejoin: 'Volver a conectar', reconnecting: 'Reconectando…',
+  signInToPlay: 'Inicia sesión para unirte a una partida en línea o crear una.', name: 'Nombre de usuario', password: 'Contraseña', avatar: 'Avatar',
+  signUpHint: 'Usa de 2 a 24 letras, números, guiones o guiones bajos. La contraseña debe tener al menos 8 caracteres.',
+  save: 'Guardar', saved: 'Guardado', rank: 'Puntuación', wins: 'Victorias', losses: 'Derrotas', played: 'Partidas',
+  winRate: 'Porcentaje de victorias', streak: 'Racha de victorias', experience: 'EXP', level: 'Nivel', achievements: 'Logros',
+  history: 'Historial de partidas', noHistory: 'Aquí aparecerán tus partidas en línea.', noRank: 'Aquí aparecerán los primeros resultados competitivos.',
+  ranked: 'Competitiva', unranked: 'Amistosa', won: 'Victoria', lost: 'Derrota', language: 'Idioma', sound: 'Sonido',
+  animations: 'Animaciones', on: 'Sí', off: 'No', replay: 'Repetir lección', next: 'Siguiente lección',
+  complete: 'Lección completada', retry: 'Prueba la jugada resaltada.', playCard: 'Jugar una carta', live: 'En línea',
+  offline: 'Los servicios en línea no están disponibles temporalmente.', auth: 'Inicia sesión para continuar.',
+  invalidMove: 'Esa jugada no está disponible.', badRequest: 'Revisa los datos e inténtalo de nuevo.',
+  credentials: 'Revisa los requisitos del nombre de usuario y la contraseña.', nameTaken: 'Ese nombre de usuario ya está en uso.',
+  loginFailed: 'El nombre de usuario o la contraseña no son correctos.', missingRoom: 'La sala no está disponible. Comprueba el código de invitación.',
+  full: 'La sala está llena o la partida ya ha empezado.', stale: 'La mesa ha cambiado. Sincronizando el último turno…',
+  rate: 'Demasiadas solicitudes. Inténtalo en un momento.', notReady: 'Espera a que se ocupen los puestos y todos estén listos.',
+  forbidden: 'Esa acción no está permitida en esta sala.', unknown: 'Algo ha salido mal. Inténtalo de nuevo.',
+  illegal: 'Esa jugada ya no está disponible.', loading: 'Cargando…', hello: '¡Hola!', nice: '¡Buena jugada!',
+  think: 'Pensando…', gg: '¡Buena partida!', emotes: 'Reacciones', firstWin: 'Primera victoria', veteran: 'Habitual de la mesa',
+  hotStreak: 'Tres seguidas', s: 'Picas', h: 'Corazones', c: 'Tréboles', d: 'Diamantes',
+}
+
+const dictionaries = { en, it, ru, uk, es }
 export const translate = (locale: Locale): Translate => key => dictionaries[locale][key] ?? en[key]
 export const errorText = (t: Translate, code: string) => t(Object.hasOwn(en, code) ? code as Key : 'unknown')

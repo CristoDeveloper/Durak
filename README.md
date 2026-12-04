@@ -1,6 +1,6 @@
 # Durak
 
-Classic Podkidnoy and Transfer Perevodnoy Durak for 2–6 players. Play locally against four levels of bots, learn through nine playable lessons, or create an online table. English, Italian, Russian and Ukrainian are available in Settings.
+Classic Podkidnoy and Transfer Perevodnoy Durak for 2–6 players. Play locally against four levels of bots, learn through nine playable lessons, or create an online table. Choose English, Italian, Russian, Ukrainian or Spanish in the header.
 
 ## Run locally
 

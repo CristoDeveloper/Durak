@@ -106,6 +106,12 @@ const ruleCopies: Record<Locale, [string,string,string,string]> = {
     'Карту б’є старша тієї самої масті або козир. Підкидають карти рангу, який є на столі. Атак не більше шести й не більше кількості карт захисника на початку. Для 5–6 гравців підкидають головний нападник і гравець після захисника.',
     'Захисник, який бере, забирає весь стіл. Після успішного захисту він ходить наступним, інакше його пропускають. Карти добирають від першого нападника за годинниковою стрілкою, захисник останнім. Після вичерпання колоди програє останній гравець із картами.',
     'До першого захисту можна додати рівну карту й перевести атаку на наступного гравця. У нього має бути достатньо карт для захисту.'],
+  es: [
+    'El mazo de 36 cartas va del seis al as. Cada jugador recibe seis cartas. La carta que queda boca arriba determina el triunfo y se roba al final. Con seis jugadores, la última carta de quien reparte marca el triunfo. El jugador que recibe el triunfo más bajo inicia la primera partida.',
+    'Cubre el ataque con una carta más alta del mismo palo o usa un triunfo para vencer a una carta de otro palo. Puedes añadir cartas de cualquier valor presente en la mesa, hasta seis ataques o tantas cartas como tenía el defensor al inicio de la ronda, lo que sea menor. Con cinco o seis jugadores, solo pueden añadir cartas el atacante principal y el jugador situado después del defensor.',
+    'Si el defensor recoge, se lleva todas las cartas de la mesa, incluidas las que se hayan añadido. Si la defensa tiene éxito, el defensor inicia el siguiente ataque. Si falla, se salta su turno. Se roba en sentido horario desde el atacante inicial, con el defensor final en último lugar. Una vez agotado el mazo, pierde el último jugador que se queda con cartas.',
+    'Antes de cubrir una carta, el defensor puede añadir cartas del mismo valor y transferir el ataque al siguiente jugador activo. El nuevo defensor debe tener suficientes cartas en la mano para cubrir todos los ataques.',
+  ],
 }
 
 export default function Durak() {
@@ -337,7 +343,17 @@ export default function Durak() {
       </nav>
       <div className="header-tools"><button className="icon-button" aria-label={t('settings')} onClick={() => go('settings')}>
         <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#171c19"/><circle cx="15" cy="17" r="2" fill="#171c19"/></svg>
-      </button><button className="button quiet signin" onClick={goProfile}>{profile ? <><Avatar avatar={profile.avatar}/>{profile.name}</> : t('signIn')}</button></div>
+      </button><button className="button quiet signin" onClick={goProfile}>{profile ? <><Avatar avatar={profile.avatar}/>{profile.name}</> : t('signIn')}</button>
+        <label className="header-language">
+          <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+          </svg>
+          <span className="sr-only">{t('language')}</span>
+          <select value={prefs.locale} onChange={event => prefsUpdate({...prefs,locale:event.target.value as Locale})}>
+            {Object.entries(languages).map(([code,label]) => <option key={code} value={code} lang={code}>{label}</option>)}
+          </select>
+        </label>
+      </div>
     </div></header>
     <main className={`wrap page-${screen}`}>
       {error && <div role="alert" className="message error">{errorText(t,error)}</div>}
@@ -441,8 +457,6 @@ export default function Durak() {
     </main>
     <footer className="wrap footer"><div className="brand footer-brand"><Mark /><span>DURAK</span></div>
       <div><button className="text-button" onClick={() => go('rules')}>{t('rules')}</button><button className="text-button" onClick={() => go('settings')}>{t('settings')}</button></div>
-      <label className="footer-language"><span className="sr-only">{t('language')}</span><select value={prefs.locale} onChange={e => prefsUpdate({...prefs,locale:e.target.value as Locale})}>
-        {Object.entries(languages).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
     </footer>
   </div>
 }
