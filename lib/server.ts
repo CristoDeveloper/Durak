@@ -57,7 +57,7 @@ function redacted(code: string, version: number, room: Room, me: number): RoomVi
   if (me < 0) throw new ApiError('missingRoom', 404)
   return {
     code, version, status: room.status, seat: me, deadline: room.deadline,
-    members: room.members.map(({ id: _id, ...member }) => member), emote: room.emote,
+    members: room.members.map(({ name, avatar, ready, bot }) => ({ name, avatar, ready, bot })), emote: room.emote,
     mode: room.mode, size: room.size, timer: room.timer, visibility: room.visibility, bots: room.bots, level: room.level,
     game: room.game ? publicView(room.game, me) : null,
   }

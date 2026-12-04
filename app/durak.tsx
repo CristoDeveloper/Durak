@@ -207,7 +207,9 @@ export default function Durak() {
   const enter = useCallback((op: string, input: object) => perform(async () => acceptRoom(await api<RoomView>(op,input))),[acceptRoom,perform])
 
   useEffect(() => {
-    if (boot && invite && profile && !room) void enter('join',{ code:invite })
+    if (!boot || !invite || !profile || room) return
+    const timer = window.setTimeout(() => void enter('join',{ code:invite }), 0)
+    return () => window.clearTimeout(timer)
   },[boot,enter,invite,profile,room])
 
   useEffect(() => {

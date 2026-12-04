@@ -239,9 +239,12 @@ export function play(g: Game, seat: number, requested: Action): Game {
 }
 
 export function publicView(g: Game, seat: number): View {
-  const { hands, deck, swapOwner: _swapOwner, ...publicState } = g
+  const { mode, face, trump, discard, pairs, attacker, original, defender, turn,
+    dealer, stage, limit, round, passed, faceOwner, result, hands, deck } = g
   return {
-    ...publicState, hand: hands[seat], counts: hands.map(hand => hand.length),
+    mode, face, trump, discard, pairs, attacker, original, defender, turn,
+    dealer, stage, limit, round, passed, faceOwner, result,
+    hand: hands[seat], counts: hands.map(hand => hand.length),
     remaining: deck.length, seat, actions: legalActions(g, seat),
     known: hands.map((_, player) => g.faceOwner === player ? [g.face] : []),
   }
