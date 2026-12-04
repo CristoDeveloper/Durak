@@ -117,17 +117,20 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
   }
 
   function recap(event: GameEvent) {
+    const actor = (key: Key, own: Key, seat: number) => seat === view.seat ? `${t('you')} · ${t(own)}` : withPlayer(key, seat)
     switch (event.type) {
       case 'deal': return t('dealEvent')
-      case 'attack': return `${withPlayer('attackEvent', event.seat)} · ${event.cards.map(card=>cardName(card,t)).join(', ')}`
-      case 'defend': return `${withPlayer('defendEvent', event.seat)} · ${cardName(event.card,t)}`
-      case 'transfer': return withPlayer('transferEvent', event.seat).replace('{target}', () => playerName(event.to))
-      case 'take': return withPlayer('takingCards', event.seat)
-      case 'pass': return withPlayer('passEvent', event.seat)
+      case 'attack': return `${actor('attackEvent','attack',event.seat)} · ${event.cards.map(card=>cardName(card,t)).join(', ')}`
+      case 'defend': return `${actor('defendEvent','defend',event.seat)} · ${cardName(event.card,t)}`
+      case 'transfer': return event.seat === view.seat ? `${t('you')} · ${t('transfer')} → ${playerName(event.to)}` :
+        withPlayer('transferEvent', event.seat).replace('{target}', () => playerName(event.to))
+      case 'take': return event.seat === view.seat ? t('youWillTake') : withPlayer('takingCards', event.seat)
+      case 'pass': return actor('passEvent','pass',event.seat)
       case 'swap': return `${playerName(event.seat)} · ${t('swap')}`
       case 'forfeit': return `${playerName(event.seat)} · ${t('forfeited')}`
       case 'resolve': return event.bout.collectedBy === null ? t('defendedEvent') :
-        withPlayer('collectedCards', event.bout.collectedBy).replace('{count}', String(event.bout.cards.length))
+        (event.bout.collectedBy === view.seat ? t('youCollected') : withPlayer('collectedCards', event.bout.collectedBy))
+          .replace('{count}', String(event.bout.cards.length))
     }
   }
   const last = view.events?.at(-1)
