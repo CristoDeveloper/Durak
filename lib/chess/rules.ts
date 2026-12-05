@@ -14,7 +14,7 @@ export interface Ruleset {
   initial: string
   play(fen: string, move: ChessMove): Ply | null
   legal(fen: string, square?: Square): Move[]
-  position(fen: string): Chess
+  position(fen: string): Pick<Chess, 'board' | 'get' | 'isCheck' | 'turn'>
   result(match: Match): Result | null
   claim(match: Match, move?: ChessMove): Result | null
   canMate(fen: string, side: Side): boolean
@@ -35,8 +35,56 @@ export function opposite(side: Side): Side { return side === 'w' ? 'b' : 'w' }
 export function currentFen(match: Match) { return match.history.at(-1)?.fen ?? match.initial }
 export function turn(match: Match): Side { return currentFen(match).split(' ')[1] === 'w' ? 'w' : 'b' }
 
+/** Proves a dead position when an unbreakable pawn wall separates the kings. */
+function frozenPawnWall(board: ReturnType<Chess['board']>) {
+  const pawns = board.flat().filter(piece => piece?.type === 'p')
+  if (pawns.length === 0 || board.flat().some(piece => piece && piece.type !== 'k' && piece.type !== 'p')) return false
+  const forward = (color: Side) => color === 'w' ? -1 : 1
+  const get = (rank: number, file: number) => board[rank]?.[file]
+  const attacks = (rank: number, file: number, side: Side) =>
+    [-1, 1].some(delta => {
+      const pawn = get(rank - forward(side), file + delta)
+      return pawn?.type === 'p' && pawn.color === side
+    })
+  for (const pawn of pawns) {
+    if (!pawn) continue
+    const rank = 8 - Number(pawn.square[1])
+    const file = pawn.square.charCodeAt(0) - 97
+    const next = rank + forward(pawn.color)
+    if (get(next, file)?.type !== 'p' || attacks(rank, file, opposite(pawn.color))) return false
+  }
+
+  return (['w', 'b'] as const).every(side => {
+    const king = board.flat().find(piece => piece?.type === 'k' && piece.color === side)
+    if (!king) return false
+    const rank = 8 - Number(king.square[1])
+    const file = king.square.charCodeAt(0) - 97
+    const enemy = opposite(side)
+    if (attacks(rank, file, enemy)) return false
+    const frontier = [[rank, file]]
+    const visited = new Set([rank * 8 + file])
+    while (frontier.length) {
+      const [r, f] = frontier.pop()!
+      for (let y = Math.max(0, r - 1); y <= Math.min(7, r + 1); y++) {
+        for (let x = Math.max(0, f - 1); x <= Math.min(7, f + 1); x++) {
+          const key = y * 8 + x
+          if (visited.has(key) || attacks(y, x, enemy)) continue
+          visited.add(key)
+          const target = get(y, x)
+          if (target?.type === 'p') {
+            if (target.color === enemy) return false
+          } else frontier.push([y, x])
+        }
+      }
+    }
+    return true
+  })
+}
+
 function canMate(fen: string, side: Side) {
-  const pieces = new Chess(fen).board().flat().filter(piece => piece !== null && piece.type !== 'k')
+  const board = new Chess(fen).board()
+  if (fen.split(' ')[3] === '-' && frozenPawnWall(board)) return false
+  const pieces = board.flat().filter(piece => piece !== null).filter(piece => piece.type !== 'k')
   const own = pieces.filter(piece => piece.color === side)
   const other = pieces.filter(piece => piece.color !== side)
   if (own.length === 0) return false
@@ -74,7 +122,7 @@ const standard: Ruleset = {
   },
   result(match) {
     const fen = currentFen(match)
-    const position = this.position(fen)
+    const position = new Chess(fen)
     if (position.isCheckmate()) return { winner: opposite(position.turn()), reason: 'mate' }
     if (position.isStalemate()) return { winner: null, reason: 'stalemate' }
     if (!canMate(fen, 'w') && !canMate(fen, 'b')) return { winner: null, reason: 'dead' }

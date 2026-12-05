@@ -297,7 +297,11 @@ export default function ChessClient() {
   function claimDraw() {
     setError('')
     if (room) void online('claim')
-    else if (local && currentClaim) setLocal(finish(local, currentClaim, Date.now()))
+    else if (local && currentClaim) {
+      const now = Date.now()
+      const timed = settleClock(local, now)
+      setLocal(timed.result ? timed : finish(local, currentClaim, now))
+    }
   }
 
   function resign() {

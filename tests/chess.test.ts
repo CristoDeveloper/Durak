@@ -61,6 +61,13 @@ describe('standard rules', () => {
     expect(rules.canMate('4k3/8/8/8/8/8/8/1NN1K3 w - - 0 1', 'w')).toBe(true)
   })
 
+  it('proves a dead position when the kings cannot break a pawn wall', () => {
+    const sealed = '7k/8/8/p1p1p1p1/P1P1P1P1/8/8/7K w - - 0 1'
+    const open = '7k/8/8/p1p1p3/P1P1P1P1/8/8/7K w - - 0 1'
+    expect(rules.result(position(sealed))).toEqual({ winner: null, reason: 'dead' })
+    expect(rules.result(position(open))).toBeNull()
+  })
+
   it('separates threefold and 50-move claims from fivefold and 75-move draws', () => {
     const cycle: ChessMove[] = [
       { from: 'g1', to: 'f3' }, { from: 'g8', to: 'f6' }, { from: 'f3', to: 'g1' }, { from: 'f6', to: 'g8' },
