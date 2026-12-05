@@ -69,7 +69,8 @@ function move(input: unknown): Action {
   if (!action || typeof action !== 'object') throw new ApiError('illegal')
   const { type, cards, card, target } = action
   if ((type === 'attack' || type === 'transfer') && Array.isArray(cards) &&
-      cards.length >= 1 && cards.length <= 4 && cards.every(c => allCards.includes(c))) return { type, cards }
+      cards.length >= 1 && cards.length <= (type === 'transfer' ? 4 : 6) &&
+      cards.every(c => allCards.includes(c))) return { type, cards }
   if (type === 'defend' && typeof card === 'string' && allCards.includes(card as never) &&
       typeof target === 'number' && Number.isInteger(target) && target >= 0 && target <= 5) {
     return { type, card: card as (typeof allCards)[number], target }

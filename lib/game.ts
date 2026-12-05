@@ -19,7 +19,7 @@ export type Bout = {
 export type Draw = { seat: number; count: number; cards?: Card[] }
 type TableEvent =
   | { type: 'deal'; draws: Draw[] }
-  | { type: 'attack'; seat: number; cards: Card[] }
+  | { type: 'attack'; seat: number; cards: Card[]; adding?: true }
   | { type: 'defend'; seat: number; card: Card; against: Card }
   | { type: 'transfer'; seat: number; cards: Card[]; to: number }
   | { type: 'take' | 'pass' | 'swap' | 'forfeit'; seat: number }
@@ -116,13 +116,14 @@ function attackers(g: Game) {
   return around.filter(seat => seat === g.attacker || seat === neighbor)
 }
 
+function combinations(hand: Card[], limit: number) {
+  const sets: Card[][] = [[]]
+  for (const card of hand) sets.push(...sets.filter(set => set.length < limit).map(set => [...set, card]))
+  return sets.slice(1)
+}
+
 function groups(hand: Card[], limit: number) {
-  return ranks.flatMap(rank => {
-    const same = hand.filter(card => rankOf(card) === rank)
-    const sets: Card[][] = [[]]
-    for (const card of same) sets.push(...sets.filter(set => set.length < limit).map(set => [...set, card]))
-    return sets.slice(1)
-  })
+  return ranks.flatMap(rank => combinations(hand.filter(card => rankOf(card) === rank), limit))
 }
 
 function attacks(g: Game, seat: number): Action[] {
@@ -130,7 +131,8 @@ function attacks(g: Game, seat: number): Action[] {
   if (available < 1) return []
   if (g.stage === 'lead') return groups(g.hands[seat], available).map(cards => ({ type: 'attack', cards }))
   const present = new Set(g.pairs.flatMap(pair => pair.defense ? [rankOf(pair.attack), rankOf(pair.defense)] : [rankOf(pair.attack)]))
-  return g.hands[seat].filter(card => present.has(rankOf(card))).map(card => ({ type: 'attack', cards: [card] }))
+  const matching = g.hands[seat].filter(card => present.has(rankOf(card)))
+  return combinations(matching, available).map(cards => ({ type: 'attack', cards }))
 }
 
 function maySwap(g: Game, seat: number) {
@@ -238,21 +240,23 @@ export function play(g: Game, seat: number, requested: Action): Game {
     }
     case 'attack':
     case 'transfer': {
+      const adding = next.stage === 'throw' || next.stage === 'pickup'
       if (next.stage === 'lead' && !next.deck.length) next.swapOwner = null
       for (const card of action.cards) {
         remove(next, seat, card)
         next.pairs.push({ attack: card })
       }
-      next.passed = []
+      if (next.stage !== 'pickup') next.passed = []
       if (action.type === 'transfer') {
         next.attacker = seat
         next.defender = nextHolding(next, seat)!
         next.limit = capacity(next.hands[next.defender])
         record(next, { type: 'transfer', seat, cards: action.cards, to: next.defender })
       } else {
-        record(next, { type: 'attack', seat, cards: action.cards })
+        record(next, { type: 'attack', seat, cards: action.cards, ...(adding ? { adding: true } : {}) })
       }
       if (next.stage === 'pickup') offerThrow(next, true)
+      else if (adding && attacks(next, seat).length > 0) break
       else {
         next.stage = 'defend'
         next.turn = next.defender
@@ -272,8 +276,13 @@ export function play(g: Game, seat: number, requested: Action): Game {
       break
     case 'pass':
       record(next, { type: 'pass', seat })
-      next.passed.push(seat)
-      offerThrow(next, next.stage === 'pickup')
+      if (next.stage === 'throw' && next.pairs.some(pair => !pair.defense)) {
+        next.stage = 'defend'
+        next.turn = next.defender
+      } else {
+        next.passed.push(seat)
+        offerThrow(next, next.stage === 'pickup')
+      }
       break
   }
   return next

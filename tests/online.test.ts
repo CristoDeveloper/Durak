@@ -50,9 +50,21 @@ for (const mode of ['classic', 'transfer'] as const) {
           if (room.seat!==seat) room = await call<RoomView>('get',{code})
           for (const event of room.game!.events ?? []) if ('draws' in event)
             expect(event.draws.every(draw=>draw.seat===seat || !('cards' in draw))).toBe(true)
-          const action = chooseMove(room.game!,'normal')
+          const before = room.game!
+          const adding = before.stage === 'throw' || before.stage === 'pickup'
+          const batch = adding ? before.actions.find(move => move.type === 'attack' && move.cards.length > 1) : undefined
+          const action = batch ?? chooseMove(before,'normal')
           expect(action).toBeDefined()
           room = await call<RoomView>('action',{code,action,version:room.version,requestId:randomUUID()})
+          if (batch && batch.type === 'attack') {
+            const refreshed = await call<RoomView>('get',{code})
+            expect(refreshed.version).toBe(room.version)
+            expect(refreshed.game?.pairs).toEqual(room.game?.pairs)
+            expect(refreshed.game?.actions).toEqual(room.game?.actions)
+            expect(refreshed.game?.events).toContainEqual(expect.objectContaining({
+              type:'attack', adding:true, seat, cards:batch.cards,
+            }))
+          }
         }
         expect(room.game?.result?.reason).toBe('cards')
         expect(room.status).toBe('ended')

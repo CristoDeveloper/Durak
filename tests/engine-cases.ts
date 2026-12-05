@@ -102,4 +102,36 @@ export function rulesCases() {
   const end: Game = { ...lessonGame(8), hands:hand, defender:1, attacker:0, original:0, stage:'lead', turn:0, pairs:[], limit:1 }
   const drawn = play(play(end,0,{type:'attack',cards:['s6']}),1,{type:'defend',card:'s7',target:0})
   assert.equal(drawn.result?.loser,null)
+
+  for (const mode of ['classic', 'transfer'] as const) {
+    const hands: Card[][] = [['h7','s8','d7','h8','d9'], ['c9','s9','s10','h10','d10','c11']]
+    const pairs = [{ attack: 'c7', defense: 'c8' }] as Game['pairs']
+    const used = [...hands.flat(),'c7','c8']
+    const deck = allCards.filter(card => !used.includes(card))
+    const game: Game = { ...createGame(2,mode,allCards), hands, pairs, deck, face: deck.at(-1)!,
+      swapOwner: null, stage: 'throw', attacker: 0, original: 0, defender: 1, turn: 0, limit: 6 }
+    assert.throws(() => play(game,0,{ type:'attack',cards:['s8','d9'] }))
+    assert.throws(() => play(game,0,{ type:'attack',cards:['s8','s8'] }))
+    assert.throws(() => play({ ...game, limit: 2 },0,{ type:'attack',cards:['s8','h7'] }))
+    const batch = play(game,0,{ type:'attack',cards:['s8','h7'] })
+    assert.equal(batch.turn,0)
+    assert.equal(batch.stage,'throw')
+    assert.equal(batch.pairs.length,3)
+    assert.throws(() => play(batch,1,{ type:'take' }))
+    const continued = play(JSON.parse(JSON.stringify(batch)) as Game,0,{ type:'attack',cards:['d7'] })
+    assert.equal(continued.turn,0)
+    const finished = play(continued,0,{ type:'pass' })
+    assert.equal(finished.stage,'defend')
+    assert.equal(finished.turn,1)
+    assert.equal(finished.pairs.length,4)
+    const pickup = play(finished,1,{ type:'take' })
+    assert.equal(pickup.stage,'pickup')
+    const resolved = play(pickup,0,{ type:'attack',cards:['h8'] })
+    assert.equal(resolved.lastBout?.collectedBy,1)
+    assert.equal(resolved.lastBout?.cards.length,6)
+    assertCards(resolved)
+    const atCapacity = play({ ...game,limit: 3 },0,{ type:'attack',cards:['s8','d7'] })
+    assert.equal(atCapacity.stage,'defend')
+    assert.equal(atCapacity.turn,1)
+  }
 }

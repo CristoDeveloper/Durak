@@ -22,7 +22,7 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
   speed: AnimationSpeed; hints: boolean; sound: (kind: TableSound) => void
   goal?: Action; deadline?: number | null; now?: number; emote?: RoomView['emote']; busy?: boolean; extras?: React.ReactNode
 }) {
-  const [picked, setPicked] = useState<Card[]>([])
+  const [selection, setPicked] = useState<Card[]>([])
   const [multiple, setMultiple] = useState(false)
   const [selectTransfer, setSelectTransfer] = useState(false)
   const [dragged, setDragged] = useState<Card | null>(null)
@@ -32,7 +32,7 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
   const hasResultSound = useRef(!!view.result)
   const reducedMotion = useReducedMotion()
   const rate = reducedMotion ? 0 : tempo[speed]
-  const { flights, masked, moving } = useTableMotion(table, view, rate, sound)
+  const { flights, masked, moving, phase } = useTableMotion(table, view, rate, sound)
   const blocked = !!busy || moving
   useEffect(() => {
     if (view.result && !moving && !hasResultSound.current) {
@@ -46,24 +46,39 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
   }, [moving, sound, view.result, view.seat])
   const bout = view.lastBout
   const myTurn = view.turn === view.seat && !view.result
+  const adding = view.stage === 'throw' || view.stage === 'pickup'
+  const activeSeat = moving ? phase && 'seat' in phase ? phase.seat : null : view.result ? null : view.turn
+  const actions = view.actions
+  const batch = adding && !goal && actions.some(action => action.type === 'attack' && 'cards' in action && action.cards.length > 1)
+  const picked = myTurn ? selection.filter(card => view.hand.includes(card)) : []
   const playerName = (seat: number) => members[seat].name
   const withPlayer = (key: Key, seat: number) => t(key).replace('{player}', () => playerName(seat))
-  const role = (seat: number) => seat === view.defender ? t('defender') : seat === view.attacker ? t('attacker') : ''
-  const turnTitle = view.result
+  const role = (seat: number) => seat === view.defender ? t('defender')
+    : seat === view.attacker || (adding && seat === view.turn) ? t('attacker') : ''
+  const taking = (seat: number) => seat === view.seat ? t('youWillTake') : withPlayer('takingCards', seat)
+  const animatedTitle = phase && ('seat' in phase
+    ? phase.kind === 'collect' ? taking(phase.seat) : withPlayer(
+      ({ attack: 'attackEvent', add: 'addEvent', defend: 'defendEvent', transfer: 'transferMoving' } as const)[phase.kind], phase.seat)
+    : t(({ discard: 'discardMoving', draw: 'drawing', deal: 'dealMoving' } as const)[phase.kind]))
+  const turnTitle = animatedTitle || (view.result
     ? t(view.result.loser === null ? 'draw' : view.result.loser === view.seat ? 'loss' : 'win')
-    : myTurn ? t('yourTurn') : withPlayer('turnOf', view.turn)
-  let turnDetail = view.result ? t('end') : t(myTurn ? labels[view.stage] :
-    view.stage === 'lead' ? 'watchAttack' : view.stage === 'defend' ? 'watchDefense' : 'watchThrow')
-  if (view.stage === 'pickup') turnDetail = view.defender === view.seat ? t('youWillTake') : withPlayer('takingCards', view.defender)
+    : myTurn ? `${t('yourTurn')} — ${t(adding ? 'addCards' : labels[view.stage])}`
+    : view.stage === 'pickup' ? taking(view.defender)
+    : withPlayer(view.stage === 'lead' ? 'attackEvent' : view.stage === 'defend' ? 'defendEvent' : 'addEvent', view.turn))
+  let turnDetail = view.result ? t('end') : myTurn ? '' : t(view.stage === 'defend' ? 'watchDefense' : 'waitTurn')
+  if (myTurn && adding) {
+    turnDetail = t('addRemaining').replace('{count}', String(view.limit - view.pairs.length))
+    if (view.stage === 'pickup') turnDetail += ` · ${taking(view.defender)}`
+    if (hints) turnDetail += ` · ${t(batch ? 'addBatchHint' : 'throwHint')}`
+  }
   else if (hints && myTurn && view.stage === 'lead') turnDetail = t('leadHint')
   else if (hints && myTurn && view.stage === 'defend') turnDetail = t(view.actions.some(action => action.type === 'transfer') ? 'transferHint' : 'defendHint')
-  else if (hints && myTurn && view.stage === 'throw') turnDetail = t('throwHint')
-  const actions = view.actions
   const transferActions = actions.filter(action => action.type === 'transfer')
   const dragging = dragged ? actions.filter(action => cardsFor(action).includes(dragged)) : []
   const dropOnBoard = dragging.some(action => 'cards' in action && action.cards.length === 1)
-  const highlight = goal ? cardsFor(goal) : actions.flatMap(cardsFor)
-  const pickedOptions = actions.filter(action => 'cards' in action && picked.length &&
+  const playable = new Set(actions.flatMap(cardsFor))
+  const highlight = goal ? new Set(cardsFor(goal)) : playable
+  const pickedOptions = actions.filter(action => 'cards' in action && picked.length && (!selectTransfer || action.type === 'transfer') &&
     picked.every(card => action.cards.includes(card)))
   const exact = pickedOptions.filter(action => 'cards' in action && action.cards.length === picked.length)
   const pendingDefense = picked.length === 1 ? actions.filter(a => a.type === 'defend' && a.card === picked[0]) : []
@@ -99,9 +114,11 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
       setWarning({ view, key: 'useMarkedTarget' })
       return
     }
-    if (multiple || extend) {
-      setPicked(current => current.includes(card) ? current.filter(c => c !== card) :
-        current.length && rankOf(current[0]) !== rankOf(card) ? [card] : [...current, card])
+    if (!fromBoardDrop && (batch || multiple || extend) && options.some(a => 'cards' in a)) {
+      const next = picked.includes(card) ? picked.filter(c => c !== card) : [...picked, card]
+      if (!next.length || actions.some(a => 'cards' in a && (!selectTransfer || a.type === 'transfer') &&
+        next.every(c => a.cards.includes(c)))) setPicked(next)
+      else setWarning({ view, key: adding ? 'addCapacity' : 'sameRankGroup' })
       return
     }
     const singles = options.filter(a => cardsFor(a).length === 1)
@@ -120,7 +137,7 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
     const actor = (key: Key, own: Key, seat: number) => seat === view.seat ? `${t('you')} · ${t(own)}` : withPlayer(key, seat)
     switch (event.type) {
       case 'deal': return t('dealEvent')
-      case 'attack': return `${actor('attackEvent','attack',event.seat)} · ${event.cards.map(card=>cardName(card,t)).join(', ')}`
+      case 'attack': return `${actor(event.adding ? 'addEvent' : 'attackEvent',event.adding ? 'addCards' : 'attack',event.seat)} · ${event.cards.map(card=>cardName(card,t)).join(', ')}`
       case 'defend': return `${actor('defendEvent','defend',event.seat)} · ${cardName(event.card,t)}`
       case 'transfer': return event.seat === view.seat ? `${t('you')} · ${t('transfer')} → ${playerName(event.to)}` :
         withPlayer('transferEvent', event.seat).replace('{target}', () => playerName(event.to))
@@ -138,13 +155,14 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
   return <section className="game" aria-label={t('table')} ref={table} data-your-turn={myTurn} data-moving={moving}>
     <div className="game-meta"><div><strong>{t(view.mode)}</strong><span>{t('round')} {view.round}</span></div>
       <div className="trump-label"><span>{t('trump')}</span><strong>{glyph[view.trump]} {t(view.trump)}</strong></div></div>
-    <div className={`turn-line ${myTurn ? 'is-mine' : ''}`}>
-      <span className={myTurn ? 'turn-dot active' : 'turn-dot'} aria-hidden="true" />
-      <div className="turn-copy" role="status"><strong>{turnTitle}</strong><span>{moving && last?.type === 'resolve' ? t('drawing') : turnDetail}</span></div>
+    <div className={`turn-line ${myTurn && !moving ? 'is-mine' : ''}`} data-motion={phase?.kind}>
+      <span className={activeSeat === view.seat ? 'turn-dot active' : 'turn-dot'} aria-hidden="true" />
+      <div className="turn-copy" role="status"><strong>{turnTitle}</strong>{!moving && turnDetail && <span>{turnDetail}</span>}</div>
       {clock !== null && !view.result && <span className={clock <= 5 ? 'clock urgent' : 'clock'} aria-label={t('timer')}>{clock}s</span>}
     </div>
     <div className="arena">
-      <div className="opponents">{actors.map(seat => <div key={seat} className={`seat ${seat === view.turn && !view.result ? 'current' : ''}`}
+      <div className="opponents">{actors.map(seat => <div key={seat} className={`seat ${seat === activeSeat ? 'current' : ''}`}
+        data-defender={!view.result && seat === view.defender}
         data-card-destination={`seat-${seat}`}>
         <Avatar avatar={members[seat].avatar} />
         <div><strong>{members[seat].name}</strong><small>{view.counts[seat]}{!view.result && role(seat) && ` · ${role(seat)}`}</small></div>
@@ -164,6 +182,7 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
             const defense = pendingDefense.find(a => a.type === 'defend' && a.target === target)
             const dragTarget = dragging.some(action => action.type === 'defend' && action.target === target)
             return <button type="button" className={`pair ${defense || dragTarget ? 'target' : ''}`} key={pair.attack}
+              data-covered={!!pair.defense && !masked.has(`table-${pair.defense}`)}
               aria-label={cardName(pair.attack, t) + (pair.defense ? ` / ${cardName(pair.defense, t)}` : '')}
               aria-disabled={!defense || blocked}
               onDragOver={event => { if (dragTarget) { event.preventDefault(); event.stopPropagation() } }}
@@ -187,8 +206,8 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
       </div>
     </div>
     <div className="bout-feedback" role="status">
-      {last?.type === 'transfer' && <div className="bout-events">{recap(last)}</div>}
-      {last?.type !== 'transfer' && bout && <div className="bout-events" key={bout.round}>
+      {!moving && last?.type === 'transfer' && <div className="bout-events">{recap(last)}</div>}
+      {!moving && last?.type === 'resolve' && bout && <div className="bout-events" key={bout.round}>
         <span className={bout.collectedBy === null ? 'event-discard' : 'event-take'}>
           {(bout.collectedBy === null ? `${t('defendedEvent')} · ${t('discardedCards')}`
             : bout.collectedBy === view.seat ? t('youCollected')
@@ -203,20 +222,22 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
       {view.result.loser !== null && <span>{members[view.result.loser].name} · {view.result.reason === 'forfeit' ? t('forfeited') : 'Durak'}</span>}
       <button className="button gold" onClick={restart}>{t('rematch')} <span aria-hidden>↻</span></button>
     </div> : <div className="hand-area">
-      <div className="hand-toolbar" data-active={myTurn}>
+      <div className="hand-toolbar" data-active={activeSeat === view.seat} data-defender={view.defender === view.seat}>
         <div className="hand-title"><span>{t('hand')} <small>{view.hand.length}{role(view.seat) && ` · ${role(view.seat)}`}</small></span>
-          <button className={`text-button ${multiple ? 'selected-text' : ''}`} aria-pressed={multiple} onClick={() => {setMultiple(!multiple);setPicked([])}}>{t('multi')}</button></div>
+          {!adding && actions.some(a => 'cards' in a && a.cards.length > 1) &&
+            <button className={`text-button ${multiple ? 'selected-text' : ''}`} aria-pressed={multiple} onClick={() => {setMultiple(!multiple);setPicked([])}}>{t('multi')}</button>}</div>
         <div className="table-actions">
-          {actions.filter(action => !cardsFor(action).length).map(action => <button key={action.type} type="button" disabled={blocked}
+          {actions.filter(action => !cardsFor(action).length).map(action => <button key={action.type} type="button" disabled={blocked || (action.type === 'pass' && !!picked.length)}
             className={`button ${goal && sameAction(action, goal) ? 'gold' : 'quiet'}`}
-            onClick={() => submit(action)}>{t(action.type === 'pass' && view.stage === 'throw' && view.counts.length === 2 ? 'endAttack' : action.type as 'take' | 'pass' | 'swap')}</button>)}
+            onClick={() => submit(action)}>{t(action.type === 'pass' && adding ? 'doneAdding' : action.type as 'take' | 'pass' | 'swap')}</button>)}
           {!!transferActions.length && !exact.some(action => action.type === 'transfer') && <button className="button quiet" disabled={blocked}
             aria-pressed={selectTransfer} onClick={() => {
               if (transferActions.length === 1) submit(transferActions[0])
               else { setSelectTransfer(!selectTransfer);setPicked([]) }
             }}>{t('transfer')}</button>}
           {exact.map(action => <button key={action.type} className="button gold" disabled={blocked} onClick={() => submit(action)}>
-            {t(action.type === 'transfer' ? 'transfer' : 'playSelected')}</button>)}
+            {action.type === 'attack' && adding ? t('addSelected').replace('{count}', String(picked.length))
+              : t(action.type === 'transfer' ? 'transfer' : 'playSelected')}</button>)}
           {picked.length > 0 && <button className="text-button" onClick={() => setPicked([])}>{t('clear')}</button>}
           {pendingDefense.length > 0 && hints && <small>{t('chooseTarget')}</small>}
           {selectTransfer && <small>{t('pickTransfer')}</small>}
@@ -224,11 +245,11 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
       </div>
       <div className="hand" style={{ '--hand-count': Math.max(1, orderedHand.length) } as CSSProperties}
         data-card-destination={`seat-${view.seat}`}>{orderedHand.map(card => <CardButton key={card} card={card} t={t}
-        active={picked.includes(card)} legal={highlight.includes(card)} playable={actions.some(action => cardsFor(action).includes(card))}
+        active={picked.includes(card)} legal={highlight.has(card)} playable={playable.has(card)}
         speed={rate} locked={blocked} masked={masked.has(`hand-${card}`)} onDrag={setDragged}
         onClick={extend => choose(card, extend)} />)}</div>
       {warning?.view === view && <small className="invalid-card" role="status">{t(warning.key)}</small>}
-      {multiple && hints && <small className="multi-hint">{t('shiftSelect')}</small>}
+      {multiple && !adding && myTurn && hints && <small className="multi-hint">{t('shiftSelect')}</small>}
     </div>}
     {!!view.events?.length && <details className="action-log">
       <summary>{t('actionLog')}</summary>

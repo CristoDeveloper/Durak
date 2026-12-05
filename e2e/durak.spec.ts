@@ -20,16 +20,20 @@ test('guest starts a bot game and completes a lesson', async ({ page }) => {
   await expect(page.getByText('Lesson complete',{exact:true})).toBeVisible()
 })
 
-test('attack and defense cards are fully visible side by side', async ({ page }) => {
+test('defense overlaps its attack and leaves the attack corner readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#tutorial')
   await page.getByRole('button', { name: /5 Throw in/ }).click()
   const pair = page.getByRole('button', { name: '7 Clubs / 8 Clubs' })
   await expect(pair).toBeVisible()
   expect(await pair.evaluate(element => {
-    const attack = element.querySelector('.attack-card > .card')?.getBoundingClientRect()
-    const defense = element.querySelector('.defense-card > .card')?.getBoundingClientRect()
-    return !!attack && !!defense && attack.width > 0 && defense.width > 0 && attack.right < defense.left
+    const attack = element.querySelector('.attack-card > .card')!.getBoundingClientRect()
+    const defense = element.querySelector('.defense-card > .card')!.getBoundingClientRect()
+    const corner = element.querySelector('.attack-card .corner:not(.bottom)')!.getBoundingClientRect()
+    const face = document.elementFromPoint(defense.left + defense.width / 2, defense.top + defense.height / 3)
+    return attack.left < defense.left && defense.left < attack.right &&
+      attack.top < defense.top && defense.top < attack.bottom && corner.bottom <= defense.top &&
+      !!face?.closest('.defense-card') && getComputedStyle(element.querySelector('.attack-card .corner.bottom')!).visibility === 'hidden'
   })).toBe(true)
 })
 
