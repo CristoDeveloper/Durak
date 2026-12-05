@@ -1,0 +1,32 @@
+name: Live Briarwatch smoke
+on:
+  push:
+    branches: [briarwatch-live-check]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DURAK_E2E_URL: https://eclipsar-play.vercel.app
+      BRIAR_E2E_ONLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Check live artwork
+        run: |
+          curl --retry 2 -fsSL -H 'Accept: image/webp' "$DURAK_E2E_URL/_next/image?url=%2Fbriar%2Fcover.png&w=1920&q=75" -o /tmp/briar-cover.webp
+          curl --retry 2 -fsSL -H 'Accept: image/webp' "$DURAK_E2E_URL/_next/image?url=%2Fbriar%2Fsprites.png&w=1080&q=75" -o /tmp/briar-sprites.webp
+          file /tmp/briar-cover.webp /tmp/briar-sprites.webp
+          wc -c /tmp/briar-cover.webp /tmp/briar-sprites.webp
+      - run: npm run test:e2e -- --project=desktop e2e/briar-online.spec.ts e2e/briarwatch.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: briarwatch-live
+          path: test-results/
