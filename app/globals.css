@@ -382,3 +382,4 @@ th { color: var(--muted); }
 .portal-account-form { gap: 14px; margin-bottom: 14px; }
 .portal-account-form p, .portal-account-error { margin: 0; }
 .portal-account-error { color: #ffb3a5; }
+.arcade-pack-logo { display: inline-block; width: .9em; height: .9em; margin-inline-end: .18em; vertical-align: middle; background: center / contain no-repeat; }

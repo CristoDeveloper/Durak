@@ -65,6 +65,9 @@ test('imports local art, renders it on the board and restores it after reload', 
 
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Classroom Garden' })).toBeVisible()
+  await page.getByRole('link', { name: 'Home', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Classroom Garden' })).toBeVisible()
+  await page.getByRole('link', { name: 'Enter greenhouse' }).click()
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByLabel('Active pack').selectOption('original')
   await page.getByRole('button', { name: 'Close dialog' }).click()

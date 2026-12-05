@@ -118,6 +118,16 @@ export function getPack(id: string) {
   return transaction<StoredPack | undefined>(['packs'], 'readonly', tx => tx.objectStore('packs').get(id))
 }
 
+export async function savedGameArt() {
+  const id = await transaction<string | undefined>(['settings'], 'readonly', tx => tx.objectStore('settings').get('selected'))
+  if (!id || id === defaultPack) return
+  const pack = await getPack(id)
+  if (!pack) return
+  const logo = pack.manifest.game?.logo
+  const cover = pack.manifest.images?.cover
+  return { name: pack.manifest.game?.name, logo: logo ? pack.files[logo] : undefined, cover: cover ? pack.files[cover] : undefined }
+}
+
 export function persistPack(pack: StoredPack) {
   return transaction(['packs', 'settings'], 'readwrite', tx => {
     tx.objectStore('packs').put(pack)
