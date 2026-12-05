@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "assets:check": "node scripts/check-asset-pack.mjs"
   },
   "dependencies": {
     "framer-motion": "13.2.0",
