@@ -5,7 +5,9 @@
   "type": "module",
   "engines": { "node": "24.x" },
   "scripts": {
+    "predev": "node scripts/prepare-stockfish.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/prepare-stockfish.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -15,6 +17,8 @@
     "assets:check": "node scripts/check-asset-pack.mjs"
   },
   "dependencies": {
+    "chess.js": "1.4.0",
+    "stockfish": "19.0.1",
     "framer-motion": "13.2.0",
     "fflate": "0.8.2",
     "next": "16.4.3",

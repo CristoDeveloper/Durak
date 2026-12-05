@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test'
+
+test('square arcade covers open chess and Stockfish plays a legal reply', async ({ page }) => {
+  await page.goto('/')
+  const covers = page.locator('.arcade-cover')
+  await expect(page.locator('.arcade-game h2')).toHaveText(['Durak', 'Chess', 'Briarwatch'])
+  for (const cover of await covers.all()) {
+    const rect = await cover.boundingBox()
+    expect(rect).not.toBeNull()
+    expect(Math.abs(rect!.width - rect!.height)).toBeLessThan(2)
+  }
+  await page.getByRole('link', { name: 'Play Chess' }).click()
+  await page.getByLabel('Difficulty').selectOption('beginner')
+  await page.getByRole('button', { name: 'Play Stockfish' }).click()
+  const origin = page.getByRole('button', { name: 'e2 white pawn', exact: true })
+  const destination = page.getByRole('button', { name: 'e4', exact: true })
+  await origin.click()
+  await destination.click()
+  const moves = page.locator('.chess-move-row')
+  await expect(moves.first().getByRole('button')).toHaveCount(2, { timeout: 20000 })
+  await expect(moves.first().getByRole('button').first()).toHaveText('e4')
+  await page.getByRole('button', { name: 'First position' }).click()
+  await expect(origin).toBeVisible()
+  await page.getByRole('button', { name: 'Latest position' }).click()
+  await expect(page.getByRole('button', { name: 'e4 white pawn', exact: true })).toBeVisible()
+})
+
+test('drag and drop moves a piece before Stockfish responds', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Mouse drag is covered on desktop')
+  await page.goto('/chess')
+  await page.getByRole('button', { name: 'Play Stockfish' }).click()
+  const from = await page.locator('[data-square="d2"]').boundingBox()
+  const to = await page.locator('[data-square="d4"]').boundingBox()
+  if (!from || !to) throw new Error('Board squares did not render')
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 })
+  await page.mouse.up()
+  await expect(page.getByRole('button', { name: 'd4 white pawn', exact: true })).toBeVisible()
+})

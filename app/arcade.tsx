@@ -6,7 +6,8 @@ import { arcadeName, durakPath } from '../lib/brand'
 import { languages, translate, type Locale } from '../lib/i18n'
 import { CardFace } from './cards'
 import { ArcadeAccount } from './arcade-account'
-import { briarwatch } from '../lib/arcade-games'
+import { arcadeGames } from '../lib/arcade-games'
+import { Piece } from './chess/piece'
 import { savedGameArt } from '../lib/briar-pack'
 
 export default function Arcade() {
@@ -69,30 +70,35 @@ export default function Arcade() {
     </div></header>
     <main className="wrap arcade-main">
       <h1>{t('arcade')}</h1>
-      <article className="arcade-game">
-        <div className="arcade-game-copy">
-          <h2>Durak</h2>
-          <p>{t('intro')}</p>
-          <p className="muted">{t('classic')} · {t('transfer')} · 2–6 {t('seats').toLocaleLowerCase(locale)}</p>
-          <div className="actions">
-            <Link className="button gold" href={durakPath}>{t('start')} <span aria-hidden="true">→</span></Link>
-            <Link className="button quiet" href={durakPath + '#tutorial'}>{t('tutorial')}</Link>
-          </div>
-        </div>
-        <div className="arcade-art" aria-hidden="true">
-          <div className="arcade-card"><CardFace card="h12" /></div>
-          <div className="arcade-card"><CardFace card="s14" /></div>
-        </div>
-      </article>
-      <article className="arcade-game" style={{ marginTop: 24, backgroundSize:'cover', backgroundPosition:'center',
-        backgroundImage: `linear-gradient(90deg,#0b1719 4%,#0b1719de 33%,#0b17191c 100%),url(${briarArt?.cover ?? briarwatch.cover})` }}>
-        <div className="arcade-game-copy">
-          <h2>{briarArt?.logo && <span className="arcade-pack-logo" aria-hidden style={{ backgroundImage: `url(${briarArt.logo})` }} />}{briarArt?.name ?? briarwatch.name}</h2>
-          <p>{locale === 'it' ? 'Proteggi le serre dalle macchine predatrici.' : 'Defend a solarpunk greenhouse from clockwork raiders.'}</p>
-          <p className="muted">{locale === 'it' ? 'Campagna infinita · Duello · Cooperativa' : 'Infinite campaign · Duel · Co-op survival'}</p>
-          <div className="actions"><Link className="button gold" href={briarwatch.href}>{locale === 'it' ? 'Entra nelle serre' : 'Enter greenhouse'} <span aria-hidden>→</span></Link></div>
-        </div>
-      </article>
+      <div className="arcade-grid">
+        {arcadeGames.map(game => {
+          const garden = game.id === 'briarwatch'
+          const cards = game.id === 'durak'
+          const name = garden ? briarArt?.name ?? game.name : game.name
+          const play = cards ? t('start') : garden ? (locale === 'it' ? 'Entra nelle serre' : 'Enter greenhouse')
+            : (locale === 'it' ? 'Gioca a Chess' : 'Play Chess')
+          return <article className="arcade-game" key={game.id}>
+            <Link href={game.href} className={`arcade-cover cover-${game.id}`} aria-hidden="true" tabIndex={-1}
+              style={garden ? { backgroundImage: `url(${briarArt?.cover ?? game.cover})` } : undefined}>
+              {cards && <><div className="arcade-card"><CardFace card="h12" /></div>
+                <div className="arcade-card"><CardFace card="s14" /></div></>}
+              {game.id === 'chess' && <><span className="arcade-chess-pattern" />
+                <span className="arcade-chess-piece"><Piece type="n" color="w" /></span></>}
+            </Link>
+            <div className="arcade-game-copy">
+              <h2>{garden && briarArt?.logo && <span className="arcade-pack-logo" aria-hidden
+                style={{ backgroundImage: `url(${briarArt.logo})` }} />}{name}</h2>
+              <p>{cards ? `${t('classic')} · ${t('transfer')}` : garden
+                ? (locale === 'it' ? 'Campagna · Duello · Cooperativa' : 'Campaign · Duel · Co-op')
+                : (locale === 'it' ? 'Stockfish · Multiplayer online' : 'Stockfish · Online multiplayer')}</p>
+              <div className="actions">
+                <Link className="button gold" href={game.href}>{play}</Link>
+                {cards && <Link className="button quiet" href={durakPath + '#tutorial'}>{t('tutorial')}</Link>}
+              </div>
+            </div>
+          </article>
+        })}
+      </div>
     </main>
   </div>
 }
