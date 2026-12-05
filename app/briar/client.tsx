@@ -74,7 +74,7 @@ export default function Briarwatch(){
  const queue=useRef<Intent[]>([])
  const sending=useRef(false)
  const room=snap?.room,roomCode=room?.code
- const field=room?.field??initial
+ const field=room ? room.field : initial
  const seat=room?.seat??(training===2?1:0)
  const player=hud?.players[seat]??field?.players[seat]
  const enemy=field?.mode==='duel'&&seat!==field.defender
@@ -200,6 +200,11 @@ export default function Briarwatch(){
    const start=performance.now()
    const next=await call<RoomView|null>(op,{code:roomCode,mode,size,role,...fields})
    if(next){
+    if(initial){
+     if(initial.mode==='campaign'&&!training&&latest.current&&!latest.current.result)
+      storeSave(recordField(local.current,structuredClone(latest.current)),true)
+     setInitial(null);setPaused(false);setTraining(0)
+    }
     closing.current='';accept(next,Math.round(performance.now()-start))
     window.history.replaceState(null,'',gamePath+'?room='+next.code)
    } else {
