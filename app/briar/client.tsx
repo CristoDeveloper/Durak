@@ -7,6 +7,8 @@ import { newCampaign,recordField,type Account,type Campaign,type Listing,type On
 import { plants,plantIds,raiders,raiderIds,type PlantId,type RaiderId } from '../../lib/briar-roster'
 import { cell } from '../../lib/briar-render'
 import { Garden,type Choice } from './field'
+import { AssetPackSettings,useAssetPacks } from './asset-settings'
+import type { LoadedPack } from '../../lib/briar-pack'
 
 const gamePath='/briarwatch'
 const modeName={campaign:'Infinite campaign',duel:'Raider duel',coop:'Co-op survival',tutorial:'Field training'}
@@ -32,12 +34,29 @@ async function call<T>(op:string,data:object={},account=false):Promise<T>{
  if(!r.ok)throw new Error(messages[body.error??'']??'The action could not be completed.')
  return body.data
 }
-function Sprite({id,enemy=false}:{id:PlantId|RaiderId;enemy?:boolean}){
+function Sprite({id,enemy=false,pack}:{id:PlantId|RaiderId;enemy?:boolean;pack:LoadedPack|null}){
+ const entry=pack?.manifest.entities[id],frame=entry?.animations?.idle?.frames[0]
+ const sheet=entry?.sheet?pack?.images.get(entry.sheet):undefined
+ const url=entry?.sheet?pack?.urls.get(entry.sheet):undefined
+ if(frame&&sheet&&url){
+  const px=(full:number,size:number,start:number)=>full===size?0:start/(full-size)*100
+  return <i aria-hidden className="bw-sprite bw-custom-sprite" style={{
+   aspectRatio:frame.width+' / '+frame.height, backgroundImage:'url('+url+')',
+   backgroundSize:(sheet.naturalWidth/frame.width*100)+'% '+(sheet.naturalHeight/frame.height*100)+'%',
+   backgroundPosition:px(sheet.naturalWidth,frame.width,frame.x)+'% '+px(sheet.naturalHeight,frame.height,frame.y)+'%',
+  }}/>
+ }
  const index=cell(id,enemy)
  return <i aria-hidden className="bw-sprite" style={{backgroundPosition:(index%4*100/3)+'% '+(Math.floor(index/4)*100/3)+'%'}}/>
 }
 
 export default function Briarwatch(){
+ const packs=useAssetPacks()
+ const pack=packs.active
+ const gameName=pack?.manifest.game?.name??'Briarwatch'
+ const logo=pack?.urls.get(pack.manifest.game?.logo??'')
+ const asset=(key:string)=>pack?.urls.get(pack.manifest.images?.[key]??'')
+ const cover=asset('cover'), uiCard=asset('ui-card'), uiPanel=asset('ui-panel'), uiSpade=asset('ui-spade')
  const [save,setSave]=useState<Campaign>(newCampaign)
  const [account,setAccount]=useState<Account|null>(null)
  const [initial,setInitial]=useState<Field|null>(null)
@@ -129,6 +148,14 @@ export default function Briarwatch(){
   timer=setTimeout(poll,320)
   return()=>{active=false;clearTimeout(timer)}
  },[roomCode])
+
+ useEffect(()=>{
+  if(!pack?.manifest.game?.name)return
+  const previous=document.title
+  const title=gameName+' · Eclipsar Play'
+  document.title=title
+  return()=>{if(document.title===title)document.title=previous}
+ },[gameName,pack])
 
  function startAudio(force=false){
   if((!audible&&!force)||typeof AudioContext==='undefined')return
@@ -235,17 +262,23 @@ export default function Briarwatch(){
   startAudio();setIssue('')
   setSelected(before=>before?.kind===choice.kind&&(!('type'in choice)||('type'in before&&before.type===choice.type))?null:choice)
  }
- const hint=training===1?lessons[hud?.tutorial??0]:training===2?
-  ['Collect the red light at the gate.','Select Rust Scout, then select a gate cell on the right.','Deployment confirmed. Try co-op training.'][practice]:
+ const entityText=(id:PlantId|RaiderId,enemy=false)=>{
+  const fallback=enemy?raiders[id as RaiderId]:plants[id as PlantId]
+  const custom=pack?.manifest.entities[id]
+  return {...fallback,name:custom?.name??fallback.name,note:custom?.description??fallback.note}
+ }
+ const hint=training===1?lessons[hud?.tutorial??0].replace('Needle Reed',entityText('needle').name).replace('Amber Bell',entityText('lamp').name):training===2?
+  ['Collect the red light at the gate.','Select '+entityText('rust',true).name+', then select a gate cell on the right.','Deployment confirmed. Try co-op training.'][practice]:
   training===3?practice?'Your seed took root in Plot I. You are ready for co-op.':'Try planting below the divider, then grow a seed in your own three lanes.':''
 
- return <div className="bw-root" ref={root}>
+ return <div className="bw-root" ref={root} data-pack-card={uiCard?'true':undefined} data-pack-panel={uiPanel?'true':undefined}
+  style={{'--bw-pack-card':uiCard?'url('+uiCard+')':undefined,'--bw-pack-panel':uiPanel?'url('+uiPanel+')':undefined} as CSSProperties}>
   <header className="bw-header"><Link href="/"><i className="bw-mark" aria-hidden/> Eclipsar Play</Link>
-   <span>Briarwatch</span><div className="bw-actions"><Link href="/" className="button quiet game-home" onNavigate={()=>{if(!room)stop()}}>Home</Link>
+   <span className="bw-current-brand">{logo&&<i aria-hidden className="bw-pack-logo" style={{backgroundImage:'url('+logo+')'}}/>}<span className="bw-pack-name">{gameName}</span></span><div className="bw-actions"><Link href="/" className="button quiet game-home" onNavigate={()=>{if(!room)stop()}}>Home</Link>
     <button onClick={()=>show('settings')}>Settings</button>
     <button onClick={()=>show(account?'stats':'account')}>{account?.name??'Sign in'}</button></div></header>
   {!field&&!room&&<main className="bw-shell">
-   <section className="bw-hero"><div><h1>Briarwatch</h1><p>Keep the greenhouse glowing. The raiders are already at the gate.</p>
+   <section className="bw-hero" style={cover?{backgroundImage:'linear-gradient(90deg,#0b1c20d9,transparent),url('+cover+')'}:undefined}><div><h1>{gameName}</h1><p>Keep the greenhouse glowing. The raiders are already at the gate.</p>
     <div className="bw-actions"><button className="bw-accent" onClick={()=>launch()}>{save.field?'Continue campaign':'Start campaign'} <span aria-hidden>↗</span></button>
      <button onClick={()=>show('guide')}>How to play</button></div></div></section>
    {invite&&<p className="bw-training">Invite {invite} <button onClick={()=>show('online')}>Open invite</button></p>}
@@ -280,14 +313,14 @@ export default function Briarwatch(){
    <div className="bw-control">
     <div className={'bw-balance'+(enemy?' is-red':'')}><i aria-hidden/><strong>{enemy?player.red:player.amber}</strong><span>{enemy?'Red Sun':'Amber'}</span></div>
     <div className="bw-deck" aria-label={enemy?'Raider cards':'Seed cards'}>{cards.map(id=>{
-     const item=enemy?raiders[id as RaiderId]:plants[id as PlantId],delay=Math.max(0,(player.cooldown[id]??0)-tick)
+     const item=entityText(id,enemy),delay=Math.max(0,(player.cooldown[id]??0)-tick)
      return <button key={id} className={'bw-seed '+(delay||(enemy?player.red:player.amber)<item.cost?'is-spent':'')}
       disabled={!player.alive||!!ended} aria-pressed={!!selected&&'type'in selected&&selected.type===id} title={item.note}
       style={{'--seed-color':item.color} as CSSProperties}
       onClick={()=>choose(enemy?{kind:'spawn',type:id as RaiderId}:{kind:'plant',type:id as PlantId})}>
-      <Sprite id={id} enemy={enemy}/><span>{item.name}</span><b>{item.cost}</b>{delay>0&&<em>{Math.ceil(delay/10)}s</em>}</button>
+      <Sprite id={id} enemy={enemy} pack={pack}/><span>{item.name}</span><b>{item.cost}</b>{delay>0&&<em>{Math.ceil(delay/10)}s</em>}</button>
     })}</div>
-    {!enemy&&<button className="bw-spade" disabled={!player.alive||!!ended} aria-pressed={selected?.kind==='remove'} onClick={()=>choose({kind:'remove'})}>Spade</button>}
+    {!enemy&&<button className="bw-spade" disabled={!player.alive||!!ended} aria-pressed={selected?.kind==='remove'} onClick={()=>choose({kind:'remove'})}>{uiSpade&&<i aria-hidden className="bw-pack-spade" style={{backgroundImage:'url('+uiSpade+')'}}/>}Spade</button>}
    </div>
    <div className="bw-progress"><span>{field.mode==='duel'?tick<110?'Preparation':enemy?'Raid the greenhouse':'Hold the greenhouse':
     hud?.surge?'Surge wave':training===1?'Practice lane':'Wave '+wave+(field.mode==='campaign'?' / '+field.totalWaves:'')}</span>
@@ -297,7 +330,7 @@ export default function Briarwatch(){
    {room&&<Members room={room} players={hud?.players}/>}
    <div className="bw-board">
     <Garden key={room?.match??run} initial={field} seat={seat} paused={paused} choice={selected} remote={!!room}
-     ping={snap?.ping??0} audio={audible?audio:null} onUpdate={update} onSave={onSave} onIssue={setIssue} onAction={action=>void send(action)}/>
+     ping={snap?.ping??0} audio={audible?audio:null} pack={pack} onUpdate={update} onSave={onSave} onIssue={setIssue} onAction={action=>void send(action)}/>
     {paused&&<div className="bw-overlay"><h2>Paused</h2><button className="bw-accent" onClick={()=>setPaused(false)}>Continue</button></div>}
     {ended&&<div className="bw-overlay"><h2>{field.mode==='coop'?'Survival complete':ended==='clear'?'Greenhouse held':'The gate fell'}</h2>
      {room&&room.forfeit!==null&&<p>{room.members[room.forfeit]?.name} left the match.</p>}
@@ -320,8 +353,8 @@ export default function Briarwatch(){
     {panel==='book'&&<><h2>Almanac</h2>
      <div className="bw-actions"><button aria-pressed={!book} onClick={()=>setBook(false)}>Plants</button><button aria-pressed={book} onClick={()=>setBook(true)}>Raiders</button></div>
      <div className="bw-book">{(book?raiderIds:plantIds).map(id=>{
-      const entry=book?raiders[id as RaiderId]:plants[id as PlantId]
-      return <article key={id}><Sprite id={id} enemy={book}/><div><h3>{entry.name}</h3>
+      const entry=entityText(id,book)
+      return <article key={id}><Sprite id={id} enemy={book} pack={pack}/><div><h3>{entry.name}</h3>
        <span>{(book?save.raiders:save.plants).includes(id)?'Discovered':'Field notes'}</span><p>{entry.note}</p>
        <small>{entry.cost} light · {entry.hp} health · {entry.damage} damage · {entry.cooldown/10}s recharge
         {'speed'in entry?' · '+(entry.speed*10).toFixed(2)+' cells/s · '+entry.armor+' armor':' · '+entry.reach+' cells'}</small></div></article>
@@ -334,7 +367,7 @@ export default function Briarwatch(){
      <ul className="bw-list">{history.map((result,index)=><li key={index}>{modeName[result.mode]} · {result.outcome} · {result.summary.kills} cleared · wave {result.summary.teamWave}</li>)}</ul></>}
     {panel==='leaders'&&<><h2>Leaderboards</h2>{!scores.length&&<p>No online records to display.</p>}
      <ol className="bw-list">{scores.map(item=><li key={item.name}>{item.name} · {item.wins} duel wins · co-op wave {item.wave}</li>)}</ol></>}
-    {panel==='settings'&&<><h2>Settings</h2><label className="bw-setting"><input type="checkbox" checked={audible} onChange={event=>settings(event.target.checked)}/> Sound effects</label></>}
+    {panel==='settings'&&<><h2>Settings</h2><label className="bw-setting"><input type="checkbox" checked={audible} onChange={event=>settings(event.target.checked)}/> Sound effects</label><AssetPackSettings packs={packs}/></>}
     {panel==='account'&&<><h2>{register?'Create account':'Sign in'}</h2><p>Use the same account as Durak.</p>
      <form className="bw-form" onSubmit={login}><label>Username<input required minLength={2} maxLength={24} autoComplete="username" value={name} onChange={event=>setName(event.target.value)}/></label>
       <label>Password<input type="password" required minLength={8} autoComplete={register?'new-password':'current-password'} value={password} onChange={event=>setPassword(event.target.value)}/></label>

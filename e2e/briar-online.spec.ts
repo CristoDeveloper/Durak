@@ -1,4 +1,5 @@
 import { expect,test,type BrowserContext } from '@playwright/test'
+import { strToU8, zipSync } from 'fflate'
 import type { RoomView } from '../lib/briar-online'
 
 async function api<T>(context:BrowserContext,op:string,fields:object={},shared=false){
@@ -25,6 +26,17 @@ for(const mode of ['duel','coop'] as const){
       const host=pages[0],board=host.getByRole('application',{name:/Garden/})
       await host.getByRole('button',{name:'Start match'}).click()
       await expect(board).toBeVisible()
+      await host.getByRole('button',{name:'Settings',exact:true}).click()
+      await host.getByLabel('Import ZIP').setInputFiles({
+        name:'online-art.zip',mimeType:'application/zip',
+        buffer:Buffer.from(zipSync({'manifest.json':strToU8(JSON.stringify({
+          version:1,name:'Online Local Art',game:{name:'Host Private Theme'},entities:{},
+        }))})),
+      })
+      await expect(host.getByLabel('Active pack').locator('option:checked')).toHaveText('Online Local Art')
+      await host.getByRole('button',{name:'Close dialog'}).click()
+      await expect(host.locator('.bw-pack-name')).toHaveText('Host Private Theme')
+      await expect(pages[1].locator('.bw-pack-name')).toHaveText('Briarwatch')
       await host.locator('.bw-seed').first().click()
       await board.press('ArrowUp');await board.press('Enter')
       await expect.poll(async()=> (await api<RoomView>(contexts[0],'get',{code})).field?.plants.length).toBe(1)
