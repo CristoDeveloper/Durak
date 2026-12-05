@@ -28,13 +28,15 @@ for(const mode of ['duel','coop'] as const){
       await host.locator('.bw-seed').first().click()
       await board.press('ArrowUp');await board.press('Enter')
       await expect.poll(async()=> (await api<RoomView>(contexts[0],'get',{code})).field?.plants.length).toBe(1)
+      const assigned=await Promise.all(contexts.map(context=>api<RoomView>(context,'get',{code})))
+      expect(assigned.map(view=>view.seat).sort((a,b)=>a-b)).toEqual(Array.from({length:size},(_,seat)=>seat))
       for(let seat=1;seat<size;seat++){
         const guestBoard=pages[seat].getByRole('application',{name:/Garden/})
         await expect(guestBoard).toBeVisible()
         await pages[seat].reload()
         await expect(guestBoard).toBeVisible()
         const seen=await api<RoomView>(contexts[seat],'get',{code})
-        expect(seen.seat).toBe(seat)
+        expect(seen.seat).toBe(assigned[seat].seat)
         expect(seen.field?.plants).toHaveLength(1)
         expect(seen.field?.rows).toBe(mode==='coop'?9:5)
       }
