@@ -355,7 +355,12 @@ export default function ChessClient() {
       <ArcadeAccount t={english} />
     </div></header>
     <main className="chess-main">
-      <div className="chess-title"><h1>Chess</h1><Link href="/" className="chess-back">← Game room</Link></div>
+      <div className="chess-title"><h1>Chess</h1>
+        <nav className="chess-title-links" aria-label="Chess links">
+          <Link href="/rankings/chess" className="chess-back">Elo rankings</Link>
+          <Link href="/" className="chess-back">Game room</Link>
+        </nav>
+      </div>
       <div className="chess-layout">
         <section className="chess-table" aria-label="Match">
           <Clock time={displayedClock[otherSide]} active={live && turn(match) === otherSide} name={player(otherSide)} side={otherSide} />
@@ -386,6 +391,7 @@ export default function ChessClient() {
               </div>
               {mode === 'bot' ? <button className="button gold chess-wide" onClick={startComputer}>Play Stockfish</button> : <>
                 <button className="button gold chess-wide" disabled={busy} onClick={() => void online('queue')}>Find opponent</button>
+                <p className="chess-detail">Public games affect Elo.</p>
                 <button className="button quiet chess-wide" disabled={busy} onClick={() => void online('create')}>Create private room</button>
                 <form className="chess-join" onSubmit={join}>
                   <label htmlFor="chess-room-code">Private room code</label>

@@ -7,6 +7,7 @@ import { languages, translate, type Locale } from '../lib/i18n'
 import { CardFace } from './cards'
 import { ArcadeAccount } from './arcade-account'
 import { arcadeGames } from '../lib/arcade-games'
+import { rankingPath } from '../lib/rankings'
 import { Piece } from './chess/piece'
 import { savedGameArt } from '../lib/briar-pack'
 
@@ -69,7 +70,10 @@ export default function Arcade() {
       </div>
     </div></header>
     <main className="wrap arcade-main">
-      <h1>{t('arcade')}</h1>
+      <div className="arcade-title">
+        <h1>{t('arcade')}</h1>
+        <Link className="button quiet" href={rankingPath('global')}>{locale === 'it' ? 'Classifiche Elo' : 'Elo rankings'}</Link>
+      </div>
       <div className="arcade-grid">
         {arcadeGames.map(game => {
           const garden = game.id === 'briarwatch'
@@ -93,6 +97,7 @@ export default function Arcade() {
                 : (locale === 'it' ? 'Stockfish · Multiplayer online' : 'Stockfish · Online multiplayer')}</p>
               <div className="actions">
                 <Link className="button gold" href={game.href}>{play}</Link>
+                <Link className="button quiet" href={rankingPath(game.id)} aria-label={'Elo · ' + name}>Elo</Link>
                 {cards && <Link className="button quiet" href={durakPath + '#tutorial'}>{t('tutorial')}</Link>}
               </div>
             </div>

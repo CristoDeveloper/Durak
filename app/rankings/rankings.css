@@ -1,0 +1,50 @@
+.elo-shell {
+  --elo-line: #b6a07535;
+  --elo-card: #1b241c;
+  background: radial-gradient(ellipse at 23% 5%, #29382a, #141914 60%);
+}
+.elo-header { width: min(1110px, calc(100% - 44px)); }
+.elo-main { width: min(1110px, calc(100% - 44px)); margin-inline: auto; padding: 38px 0 56px; }
+.elo-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.elo-title h1 { font: 400 clamp(44px, 6.8vw, 82px)/1 var(--serif); letter-spacing: -.05em; }
+.elo-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0 18px; border-bottom: 1px solid var(--elo-line); padding-bottom: 8px; }
+.elo-tabs a { border-radius: 6px; padding: 8px clamp(8px,2vw,17px); font-weight: 650; color: var(--muted); }
+.elo-tabs a:hover { background: #d2b77812; color: var(--gold-light); }
+.elo-tabs a[aria-current=page] { background: var(--gold); color: #242016; }
+.elo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 282px); gap: 16px; align-items: start; }
+.elo-board, .elo-personal, .elo-explainer { min-width: 0; border: 1px solid var(--elo-line); border-radius: 11px; background: var(--elo-card); }
+.elo-board-heading { padding: clamp(14px,2vw,23px); }
+.elo-board h2, .elo-personal h2 { font: 400 28px/1.1 var(--serif); }
+.elo-board-heading p, .elo-empty, .elo-personal p, .elo-explainer p { color: var(--muted); margin-top: 7px; }
+.elo-empty { padding: 8px clamp(14px,2vw,23px) 25px; }
+.elo-table-wrap { overflow-x: auto; padding: 0 12px 12px; }
+.elo-table { width: 100%; min-width: 500px; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.elo-table td, .elo-table th { padding: 9px 7px; border-bottom: 1px solid var(--elo-line); text-align: center; }
+.elo-table thead th { font-size: 12px; font-weight: 650; }
+.elo-table th:nth-child(2) { text-align: start; }
+.elo-table th[scope=row] { text-align: start; color: var(--text); overflow-wrap: anywhere; min-width: 100px; }
+.elo-table th[scope=row] small { display: block; color: var(--muted); font-weight: 480; }
+.elo-table tbody tr:nth-child(odd) { background: #e4d7a607; }
+.elo-table .elo-is-me { background: #edcc7f24 !important; }
+.elo-rating { color: var(--gold-light); font-weight: 750; }
+.elo-baseline { color: var(--muted); }
+.elo-aside { display: grid; gap: 10px; }
+.elo-personal, .elo-explainer { padding: 16px; }
+.elo-personal-score { display: flex; align-items: baseline; gap: 9px; color: var(--gold-light); margin-top: 8px; }
+.elo-personal-score strong { font: 640 37px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.elo-personal-score span { color: var(--muted); }
+.elo-personal h3 { margin: 15px 0 5px; font-size: 13px; font-weight: 690; }
+.elo-recent { padding: 0; list-style: none; }
+.elo-recent li { display: grid; grid-template-columns: minmax(0,1fr) 64px 44px; align-items: baseline; gap: 3px; padding: 5px 0; border-top: 1px solid var(--elo-line); }
+.elo-recent time { color: var(--muted); font-size: 12px; }
+.elo-recent strong { text-align: end; font-variant-numeric: tabular-nums; }
+.elo-gain { color: #a4d39e; }
+.elo-drop { color: #efa896; }
+.elo-explainer summary { cursor: pointer; color: var(--gold-light); font-weight: 680; }
+.elo-explainer p { font-size: 13px; }
+@media (max-width: 760px) {
+  .elo-main, .elo-header { width: calc(100% - 24px); }
+  .elo-main { padding-top: 24px; }
+  .elo-grid { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .elo-table-wrap { padding-inline: 5px; }
+}

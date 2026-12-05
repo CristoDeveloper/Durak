@@ -290,7 +290,8 @@ export default function Briarwatch(){
     <article><span>2–3 players</span><h2>Co-op survival</h2><p>Tend your own plot and survive shared waves beside your friends.</p>
      <button onClick={()=>{setMode('coop');show('online')}}>Open co-op</button></article></section>
    <nav className="bw-actions" aria-label="Briarwatch tools"><button onClick={()=>show('book')}>Almanac</button>
-    <button onClick={()=>show('stats')}>Statistics</button><button onClick={()=>show('leaders')}>Leaderboards</button></nav>
+    <button onClick={()=>show('stats')}>Statistics</button><button onClick={()=>show('leaders')}>Leaderboards</button>
+    <Link className="button quiet" href="/rankings/briarwatch">Elo</Link></nav>
   </main>}
   {room&&!field&&<main className="bw-shell bw-lobby"><h1>{modeName[room.mode]}</h1><p>Invite code <strong>{room.code}</strong></p>
    <div className="bw-actions"><button onClick={()=>{void navigator.clipboard.writeText(location.origin+gamePath+'?room='+room.code)

@@ -347,7 +347,8 @@ th { color: var(--muted); }
 .page-game.wrap { width: min(1640px, calc(100% - clamp(12px, 3.2vw, 52px))); }
 .arcade-brand i { display: inline-block; flex: none; width: 25px; aspect-ratio: 1; border-radius: 50%; border: 1px solid #ead29a; box-shadow: inset 6px -4px #d4ad59,0 0 22px #d8aa4d32; }
 .arcade-main { padding-block: clamp(24px,6vw,80px); }
-.arcade-main h1 { font: 400 clamp(42px,8vw,88px)/1 var(--serif); margin: 0 0 25px; }
+.arcade-title { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; max-width: 930px; margin-bottom: 20px; }
+.arcade-main h1 { font: 400 clamp(42px,8vw,88px)/1 var(--serif); margin: 0; }
 .arcade-language select { font-size: 13px; width: auto; padding: 5px 10px; }
 .arcade-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(11px,2.6vw,27px); max-width: 930px; }
 .arcade-game { min-width: 0; overflow: hidden; border: 1px solid #bca27252; border-radius: 12px; background: #19201a; display: flex; flex-direction: column; }
