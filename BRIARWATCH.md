@@ -6,7 +6,7 @@ Briarwatch lives in Eclipsar Play at `/briarwatch`. It has a dedicated engine, i
 
 - Run `npm install` and `npm run dev` on Node 24. Solo campaign and training are available offline after the bundles load.
 - Apply the Briarwatch migration after the original Durak migration. Vercel uses the existing Supabase URL, publishable key and server bridge.
-- Run `npm test` for game logic and `npm run test:e2e` for the browser. With `BRIAR_TEST_ONLINE=1` and configured Supabase credentials, the integration tests create authenticated private rooms against the database.
+- Run `npm test` for game logic and `npm run test:e2e` for the browser. With `BRIAR_TEST_ONLINE=1` and configured Supabase credentials, the integration tests create authenticated rooms against the database. Run `BRIAR_E2E_ONLINE=1 DURAK_E2E_URL=https://eclipsar-play.vercel.app npm run test:e2e -- --project=desktop e2e/briar-online.spec.ts` for isolated browser sessions against the deployed site.
 
 ## Engine
 

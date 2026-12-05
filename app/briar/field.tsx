@@ -67,7 +67,7 @@ export function Garden(props:Props) {
     frame=requestAnimationFrame(loop)
     return()=>{cancelAnimationFrame(frame);resize.disconnect();model.current=null}
   },[])
-  function use(action:Intent) {
+  function submitIntent(action:Intent) {
     const g=model.current
     if(!g||props.paused)return
     if(props.remote){props.onAction(action);return}
@@ -79,8 +79,8 @@ export function Garden(props:Props) {
     const choice=props.choice
     if(!choice||row<0||row>=props.initial.rows||col<0)return
     if(choice.kind==='spawn'){
-      if(col===9)use({...choice,row});else props.onIssue('Deploy in the striped gate column.')
-    } else if(col<9)use({...choice,row,col})
+      if(col===9)submitIntent({...choice,row});else props.onIssue('Deploy in the striped gate column.')
+    } else if(col<9)submitIntent({...choice,row,col})
   }
   function point(event:PointerEvent<HTMLCanvasElement>){
     const rect=event.currentTarget.getBoundingClientRect()
@@ -90,14 +90,14 @@ export function Garden(props:Props) {
   function click(event:PointerEvent<HTMLCanvasElement>){
     const {x,y,row,col}=point(event),g=model.current
     const item=g?.lights.find(l=>l.owner===props.seat&&Math.hypot(l.x-x,Math.max(.38-top,lightY(l,g.tick))-y)<.35)
-    if(item)use({kind:'collect',uid:item.uid});else plot(row,col)
+    if(item)submitIntent({kind:'collect',uid:item.uid});else plot(row,col)
   }
   function key(event:KeyboardEvent<HTMLCanvasElement>){
     const moves:Record<string,[number,number]>={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}
     const move=moves[event.key],{row,col}=keyboard.current
     if(move){event.preventDefault();keyboard.current={row:Math.max(0,Math.min(props.initial.rows-1,row+move[0])),col:Math.max(0,Math.min(9,col+move[1]))};cursor.current=keyboard.current}
     else if(event.key==='Enter'||event.key===' '){event.preventDefault();plot(row,col)}
-    else if(event.key.toLowerCase()==='g'){const light=model.current?.lights.find(l=>l.owner===props.seat);if(light)use({kind:'collect',uid:light.uid})}
+    else if(event.key.toLowerCase()==='g'){const light=model.current?.lights.find(l=>l.owner===props.seat);if(light)submitIntent({kind:'collect',uid:light.uid})}
   }
   return <canvas className="bw-canvas" ref={canvas} tabIndex={0} role="application" aria-label="Garden. Arrow keys move. Enter uses a card. G gathers light." style={{aspectRatio:width+' / '+height(props.initial.rows)}}
     onPointerMove={event=>{const p=point(event);cursor.current=p.row>=0&&p.row<props.initial.rows&&p.col>=0&&p.col<=9?p:null}}
