@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { arcadeName, durakPath } from '../lib/brand'
 import { languages, translate, type Locale } from '../lib/i18n'
 import { CardFace } from './cards'
+import { briarwatch } from '../lib/arcade-games'
 
 export default function Arcade() {
   const [locale, setLocale] = useState<Locale>('en')
@@ -60,6 +61,15 @@ export default function Arcade() {
         <div className="arcade-art" aria-hidden="true">
           <div className="arcade-card"><CardFace card="h12" /></div>
           <div className="arcade-card"><CardFace card="s14" /></div>
+        </div>
+      </article>
+      <article className="arcade-game" style={{ marginTop:24,backgroundSize:'cover',backgroundPosition:'center',
+        backgroundImage:`linear-gradient(90deg,#0b1719 4%,#0b1719de 33%,#0b17191c 100%),url(${briarwatch.cover})` }}>
+        <div className="arcade-game-copy">
+          <h2>{briarwatch.name}</h2>
+          <p>{locale === 'it' ? 'Proteggi le serre dalle macchine predatrici.' : 'Defend a solarpunk greenhouse from clockwork raiders.'}</p>
+          <p className="muted">{locale === 'it' ? 'Campagna infinita · Duello · Cooperativa' : 'Infinite campaign · Duel · Co-op survival'}</p>
+          <div className="actions"><Link className="button gold" href={briarwatch.href}>{locale === 'it' ? 'Entra nelle serre' : 'Enter greenhouse'} <span aria-hidden>→</span></Link></div>
         </div>
       </article>
     </main>

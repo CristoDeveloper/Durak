@@ -4,7 +4,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: { default: arcadeName, template: `%s · ${arcadeName}` },
-  description: 'Play Classic and Transfer Durak online with friends or practice against bots.',
+  description: 'Play Durak online or defend a solarpunk greenhouse in Briarwatch.',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
