@@ -350,7 +350,7 @@ export default function Durak() {
     <header className="site-header"><div className="header-inner">
       <button className="brand" aria-label="Durak" onClick={() => go('home')}><Mark /><span>DURAK</span></button>
       <nav aria-label={t('home')}>
-        <Link className="nav-link" href="/">{t('arcade')}</Link>
+        <Link className="button quiet game-home" href="/">{t('home')}</Link>
         {(['online','bots','tutorial','leaderboard'] as const).map(item => <button key={item}
           className={`nav-link ${screen === item ? 'active' : ''}`} onClick={() => go(item)}>{t(item)}</button>)}
         {roomNav}

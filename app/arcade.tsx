@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { arcadeName, durakPath } from '../lib/brand'
 import { languages, translate, type Locale } from '../lib/i18n'
+import { ArcadeAccount } from './arcade-account'
 import { CardFace } from './cards'
 import { briarwatch } from '../lib/arcade-games'
 
@@ -40,11 +41,14 @@ export default function Arcade() {
   return <div className="shell">
     <header className="site-header"><div className="header-inner">
       <Link className="brand arcade-brand" href="/"><i aria-hidden="true" />{arcadeName}</Link>
-      <label className="header-language arcade-language"><span className="sr-only">{t('language')}</span>
-        <select value={locale} onChange={event => changeLanguage(event.target.value as Locale)}>
-          {Object.entries(languages).map(([code,label]) => <option key={code} value={code} lang={code}>{label}</option>)}
-        </select>
-      </label>
+      <div className="header-tools portal-header-tools">
+        <ArcadeAccount t={t} />
+        <label className="header-language arcade-language"><span className="sr-only">{t('language')}</span>
+          <select value={locale} onChange={event => changeLanguage(event.target.value as Locale)}>
+            {Object.entries(languages).map(([code,label]) => <option key={code} value={code} lang={code}>{label}</option>)}
+          </select>
+        </label>
+      </div>
     </div></header>
     <main className="wrap arcade-main">
       <h1>{t('arcade')}</h1>

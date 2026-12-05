@@ -368,3 +368,17 @@ th { color: var(--muted); }
   .header-language select { appearance: none; width: 37px; font-size: 0; }
   .header-language option { font-size: 14px; }
 }
+
+.game-home { min-height: 34px; padding: 5px 10px; white-space: nowrap; }
+.portal-header-tools { flex-wrap: wrap; }
+.portal-account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.portal-account-actions .button { min-height: 36px; padding: 5px 10px; }
+.portal-account-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.portal-account-dialog { width: min(440px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; color: var(--text); }
+.portal-account-dialog::backdrop { background: #070e0bd9; }
+.portal-account-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.portal-account-heading .button { min-height: 32px; padding: 3px 10px; }
+.portal-account-form, .portal-account-form label { display: grid; gap: 8px; }
+.portal-account-form { gap: 14px; margin-bottom: 14px; }
+.portal-account-form p, .portal-account-error { margin: 0; }
+.portal-account-error { color: #ffb3a5; }

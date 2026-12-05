@@ -241,7 +241,8 @@ export default function Briarwatch(){
 
  return <div className="bw-root" ref={root}>
   <header className="bw-header"><Link href="/"><i className="bw-mark" aria-hidden/> Eclipsar Play</Link>
-   <span>Briarwatch</span><div className="bw-actions"><button onClick={()=>show('settings')}>Settings</button>
+   <span>Briarwatch</span><div className="bw-actions"><Link href="/" className="button quiet game-home" onNavigate={()=>{if(!room)stop()}}>Home</Link>
+    <button onClick={()=>show('settings')}>Settings</button>
     <button onClick={()=>show(account?'stats':'account')}>{account?.name??'Sign in'}</button></div></header>
   {!field&&!room&&<main className="bw-shell">
    <section className="bw-hero"><div><h1>Briarwatch</h1><p>Keep the greenhouse glowing. The raiders are already at the gate.</p>
