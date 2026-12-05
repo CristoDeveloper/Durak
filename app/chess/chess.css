@@ -95,6 +95,16 @@
 .chess-promotion div { display: grid; grid-template-columns: repeat(4,1fr); gap: 7px; margin: 14px 0; }
 .chess-promotion div button { background: #836279; border-radius: 6px; }
 .chess-promotion div button:hover { background: #aa8693; }
+@media (min-width: 731px) and (max-height: 900px) {
+  .chess-header { min-height: 55px; }
+  .chess-main { --board-width: max(360px, calc(100dvh - 280px)); width: min(calc(var(--board-width) + 390px), calc(100% - 44px)); padding: 17px 0 23px; }
+  .chess-title { margin-bottom: 12px; }
+  .chess-title h1 { font-size: clamp(42px, 7vh, 58px); }
+  .chess-layout { grid-template-columns: minmax(0, var(--board-width)) minmax(260px, 1fr); gap: 20px; }
+  .chess-table { gap: 7px; }
+  .chess-player { min-height: 45px; padding-block: 4px; }
+  .chess-player time { font-size: 22px; }
+}
 @media (max-width: 730px) {
   .chess-main { width: min(550px,calc(100% - 24px)); padding-top: 22px; }
   .chess-layout { grid-template-columns: minmax(0,1fr); }

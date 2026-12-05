@@ -10,7 +10,7 @@ test('square arcade covers open chess and Stockfish plays a legal reply', async 
     expect(Math.abs(rect!.width - rect!.height)).toBeLessThan(2)
   }
   await page.getByRole('link', { name: 'Play Chess' }).click()
-  await page.getByLabel('Difficulty').selectOption('beginner')
+  await page.getByRole('combobox', { name: 'Difficulty', exact: true }).selectOption('beginner')
   await page.getByRole('button', { name: 'Play Stockfish' }).click()
   const origin = page.getByRole('button', { name: 'e2 white pawn', exact: true })
   const destination = page.getByRole('button', { name: 'e4', exact: true })
