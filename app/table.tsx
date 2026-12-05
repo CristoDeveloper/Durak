@@ -57,8 +57,9 @@ export function Table({ view, members, t, act, restart, speed, hints, sound, goa
     : seat === view.attacker || (adding && seat === view.turn) ? t('attacker') : ''
   const taking = (seat: number) => seat === view.seat ? t('youWillTake') : withPlayer('takingCards', seat)
   const animatedTitle = phase && ('seat' in phase
-    ? phase.kind === 'collect' ? taking(phase.seat) : withPlayer(
-      ({ attack: 'attackEvent', add: 'addEvent', defend: 'defendEvent', transfer: 'transferMoving' } as const)[phase.kind], phase.seat)
+    ? phase.kind === 'collect' ? taking(phase.seat)
+    : phase.seat === view.seat ? `${t('you')} · ${t(phase.kind === 'add' ? 'addCards' : phase.kind)}`
+    : withPlayer(({ attack: 'attackEvent', add: 'addEvent', defend: 'defendEvent', transfer: 'transferMoving' } as const)[phase.kind], phase.seat)
     : t(({ discard: 'discardMoving', draw: 'drawing', deal: 'dealMoving' } as const)[phase.kind]))
   const turnTitle = animatedTitle || (view.result
     ? t(view.result.loser === null ? 'draw' : view.result.loser === view.seat ? 'loss' : 'win')
