@@ -14,7 +14,7 @@ export function createStockfish() {
   let closed = false
   let busy = false
   return {
-    get closed() { return closed }
+    get closed() { return closed },
     close() {
       closed = true
       worker.terminate()

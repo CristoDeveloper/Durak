@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import type { Square } from 'chess.js'
-import { currentFen, isBoardSquare, pieceNames, turn, variants, type ChessMove, type Match, type Side } from '../../lib/chess/rules'
+import { currentFen, isBoardSquare, pieceNames, turn, variants, type Match, type Side } from '../../lib/chess/rules'
 import { Piece } from './piece'
 
 const files = 'abcdefgh'

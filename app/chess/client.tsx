@@ -8,7 +8,7 @@ import { translate } from '../../lib/i18n'
 import { chessRequest, type RoomView } from '../../lib/chess/online'
 import { clocksAt, controls, createMatch, currentFen, finish, opposite, pieceNames, playMove, promotions, settleClock, turn, variants,
   type ChessMove, type Match, type Promotion, type Result, type Side, type TimeControl } from '../../lib/chess/rules'
-import { createStockfish, difficulties, type Difficulty } from '../../lib/chess/stockfish'
+import { createStockfish, type Difficulty } from '../../lib/chess/stockfish'
 import { ArcadeAccount } from '../arcade-account'
 import { Board } from './board'
 import { Piece } from './piece'
